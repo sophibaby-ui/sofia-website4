@@ -243,7 +243,7 @@ export default function Frequency2027({ go }) {
                       </figure>
                       <div>
                         <div className="f27-theme-n">{String(i + 1).padStart(2, "0")} / {th.en}</div>
-                        <h3><span className="f27-emoji" aria-hidden="true">{th.icon}</span>{th.t}</h3>
+                        <h3>{th.t}</h3>
                         <p className="f27-theme-x">{th.x}</p>
                       </div>
                     </div>
@@ -363,7 +363,7 @@ export default function Frequency2027({ go }) {
                 return (
                   <label key={th.t} className={"f27-opt" + (on ? " on" : "") + ((!on && !canAdd) || plan.id === "all" ? " off" : "")}>
                     <input type="checkbox" checked={on} disabled={(!on && !canAdd) || plan.id === "all"} onChange={() => toggle(th.t)} />
-                    <i aria-hidden="true">{th.icon}</i><span>{th.t}</span>
+                    <span>{th.t}</span>
                   </label>
                 );
               })}
