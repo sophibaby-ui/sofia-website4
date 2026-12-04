@@ -5,7 +5,7 @@ import "./frequency2027.css";
    價格、加購與優惠集中在這裡。正式公開前：PREVIEW 改為 false。          */
 const PREVIEW = false;
 const LINE_ID = "@567avtfh";
-const ADDON_PRICE = 1500;            // 年度中加入一個主題
+const ADDON_PRICE = 1360;            // 年度中加入一個主題（與自選單價相同）
 const SESSION_DISCOUNT = "9 折";     // 開始後一年內的個人會談
 const UNIT_PRICE = 1360;             // 自選方案每個頻率
 const PLANS = [
