@@ -331,3 +331,20 @@
 .f27 .f27-bigquote p{font-family:'Noto Serif TC',serif;font-weight:300;font-size:clamp(20px,2.6vw,28px) !important;line-height:1.8 !important;color:var(--forest) !important;letter-spacing:.06em;margin:0}
 .f27-bigquote cite{display:block;margin-top:16px;font-family:'Cormorant Garamond',serif;font-style:normal;font-size:15px;letter-spacing:.2em;color:var(--f27-gold)}
 @media(max-width:768px){.f27-quote-band{padding:56px 0}}
+/* 結帳：兩步驟＋付款 QR */
+.f27-pay-step{display:grid;grid-template-columns:40px 1fr;gap:14px;padding:20px 0;border-top:1px solid var(--div)}
+.f27-pay-step:first-child{border-top:0;padding-top:4px}
+.f27-pay-n{width:40px;height:40px;border-radius:50%;background:var(--forest);color:var(--w);display:grid;place-content:center;font-family:'Cormorant Garamond',serif;font-size:17px}
+.f27-pay-body h4{font-family:'Noto Serif TC',serif;font-weight:400;font-size:17px;margin:8px 0 12px}
+.f27 .f27-pay-amt{font-size:14px !important;color:var(--soft) !important;margin:0 0 14px}
+.f27-pay-amt strong{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:500;color:var(--forest)}
+.f27-pay-row{display:flex;gap:20px;align-items:center}
+.f27-pay-cta{flex:1}
+.f27-pay-btn{display:block;text-align:center;text-decoration:none}
+.f27 .f27-pay-note{font-size:12.5px !important;color:var(--soft) !important;margin-top:10px;line-height:1.7 !important}
+.f27-qr{margin:0;text-align:center;flex-shrink:0}
+.f27-qr img{width:148px;height:148px;display:block;border:1px solid var(--div);border-radius:10px;background:#FFFDF9}
+.f27-qr figcaption{font-size:12px;color:var(--soft);margin-top:6px}
+.f27-addon-link{display:inline-block;margin-left:10px;color:var(--forest);font-size:14px;border-bottom:1px solid var(--flt);text-decoration:none}
+@media(max-width:768px),(pointer:coarse){.f27-qr{display:none}}
+@media(max-width:768px){.f27-pay-step{grid-template-columns:32px 1fr;gap:10px}.f27-pay-n{width:32px;height:32px;font-size:15px}.f27-addon-link{display:block;margin:8px 0 0}}

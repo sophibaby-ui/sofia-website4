@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import QRCode from "qrcode";
 import "./frequency2027.css";
 
 /* ─── 2027 年度好運頻率計畫（/2027）──────────────────────────────
@@ -14,6 +15,17 @@ const PLANS = [
   { id: "all",   min: 8, max: 8, name: "年度全方位", price: 10000, short: "8 個全選",  desc: "一次照顧生活的每一個面向。" },
 ];
 const planPrice = (p, n) => p.unit ? p.unit * n : p.price;
+/* 藍新金流快速收款連結：依頻率數量對應固定金額 */
+const PAY_LINKS = {
+  2: "https://core.newebpay.com/EPG/FFI1120425002/tseZ7E",
+  3: "https://core.newebpay.com/EPG/FFI1120425002/9SJNbm",
+  4: "https://core.newebpay.com/EPG/FFI1120425002/s87QCs",
+  5: "https://core.newebpay.com/EPG/FFI1120425002/6JMPh9",
+  6: "https://core.newebpay.com/EPG/FFI1120425002/5Gl80f",
+  7: "https://core.newebpay.com/EPG/FFI1120425002/XkPYTZ",
+  8: "https://core.newebpay.com/EPG/FFI1120425002/YQTeE4",
+};
+const ADDON_LINK = "https://core.newebpay.com/EPG/FFI1120425002/LS9ifT";
 const THEMES = [
   { t: "財富穩進頻率", en: "Wealth", img: "t-wealth", icon: "💰",
     x: "讓金錢流動得更有方向，也讓付出得到合適的回報。",
@@ -110,8 +122,14 @@ export default function Frequency2027({ go }) {
     setChosen(c => c.includes(t) ? c.filter(x => x !== t) : (c.length < plan.max ? [...c, t] : c));
   };
   const message = useMemo(() =>
-    `Sofia 你好，我想了解《2027 年度好運頻率計畫》。\n\n我選擇：${plan.name}（${n} 項）\n方案價格：${money(price)}\n年度主題：${chosen.join("、")}\n\n想請你提供付款方式與報名資訊，謝謝！`,
+    `Sofia 你好，我想了解《2027 年度好運頻率計畫》。\n\n我選擇：${plan.name}（${n} 項）\n方案價格：${money(price)}\n年度主題：${chosen.join("、")}\n\n我會透過網站上的付款連結完成付款，再麻煩你協助設定，謝謝！`,
     [plan, chosen, n, price]);
+  const payHref = valid ? PAY_LINKS[n] : null;
+  const [qr, setQr] = useState("");
+  useEffect(() => {
+    if (!showResult || !payHref) { setQr(""); return; }
+    QRCode.toDataURL(payHref, { margin: 1, width: 360, color: { dark: "#3D5A4C", light: "#FFFDF9" } }).then(setQr).catch(() => setQr(""));
+  }, [showResult, payHref]);
   const lineHref = "https://line.me/R/oaMessage/" + encodeURIComponent(LINE_ID) + "/?" + encodeURIComponent(message);
   const compose = () => {
     if (!valid) return;
@@ -195,7 +213,7 @@ export default function Frequency2027({ go }) {
               <article className="f27-inc fi" key={n}><div className="f27-inc-n">{n}</div><h3>{t}</h3><p>{x}</p></article>
             ))}
           </div>
-          <p className="f27-addon fi">年度中想再加入新的主題，隨時都可以，每多加一項 <strong>{money(ADDON_PRICE)}</strong>。</p>
+          <p className="f27-addon fi">年度中想再加入新的主題，隨時都可以，每多加一項 <strong>{money(ADDON_PRICE)}</strong>。<a className="f27-addon-link" href={ADDON_LINK} target="_blank" rel="noopener noreferrer" onClick={() => track("f2027_pay", { plan: "addon", count: 1, value: ADDON_PRICE, currency: "TWD" })}>已參加計畫，前往加購付款 →</a></p>
         </div>
       </section>
 
@@ -352,18 +370,44 @@ export default function Frequency2027({ go }) {
             {plan.id === "flex" && n === 7 && <button type="button" className="f27-upsell" onClick={() => pickPlan("all")}>再多 {money(10000 - UNIT_PRICE * 7)}，就能 8 個全選 →</button>}
             <div className="f27-tags">{chosen.length ? chosen.map(c => <span key={c}>{c}</span>) : <span className="empty">尚未選擇主題</span>}</div>
             <button className="bp f27-submit" type="button" disabled={!valid} onClick={compose}>
-              {valid ? "整理我的 LINE 詢問訊息" : plan.id === "flex" ? `請至少選 ${plan.min} 個頻率` : `請先選滿 ${plan.min} 個頻率`}
+              {valid ? "下一步：傳 LINE 並付款" : plan.id === "flex" ? `請至少選 ${plan.min} 個頻率` : `請先選滿 ${plan.min} 個頻率`}
             </button>
             <p className="f27-explain">訊息由你自己確認後送出；此網頁不會收集或傳送任何個人資料。</p>
             {showResult && (
               <div className="f27-result" id="f27-result">
-                <h4>你的詢問訊息已整理好 ✧</h4>
-                <textarea id="f27-text" readOnly value={message} aria-label="LINE 詢問訊息" />
-                <div className="f27-result-actions">
-                  <a className="bp" href={lineHref} target="_blank" rel="noopener noreferrer" onClick={() => track("f2027_line", { plan: plan.id })}>開啟 LINE，帶入這段訊息</a>
-                  <button type="button" className="f27-outline" onClick={copy}>複製訊息</button>
+                <div className="f27-pay-step">
+                  <div className="f27-pay-n">01</div>
+                  <div className="f27-pay-body">
+                    <h4>傳 LINE 告訴 Sofia 你選的頻率</h4>
+                    <textarea id="f27-text" readOnly value={message} aria-label="LINE 詢問訊息" />
+                    <div className="f27-result-actions">
+                      <a className="bp" href={lineHref} target="_blank" rel="noopener noreferrer" onClick={() => track("f2027_line", { plan: plan.id })}>開啟 LINE，帶入這段訊息</a>
+                      <button type="button" className="f27-outline" onClick={copy}>複製訊息</button>
+                    </div>
+                    <p role="status">{copyStatus}</p>
+                  </div>
                 </div>
-                <p role="status">{copyStatus}</p>
+                {payHref && (
+                  <div className="f27-pay-step">
+                    <div className="f27-pay-n">02</div>
+                    <div className="f27-pay-body">
+                      <h4>前往付款</h4>
+                      <p className="f27-pay-amt">{plan.name} · {n} 項頻率　<strong>{money(price)}</strong></p>
+                      <div className="f27-pay-row">
+                        <div className="f27-pay-cta">
+                          <a className="bp f27-pay-btn" href={payHref} target="_blank" rel="noopener noreferrer" onClick={() => track("f2027_pay", { plan: plan.id, count: n, value: price, currency: "TWD" })}>前往藍新金流付款 {money(price)}</a>
+                          <p className="f27-pay-note">付款頁面由藍新金流提供，金額已依你的選擇設定好。</p>
+                        </div>
+                        {qr && (
+                          <figure className="f27-qr">
+                            <img src={qr} alt={`付款 QR Code，金額 ${money(price)}`} width="148" height="148" />
+                            <figcaption>用手機掃描付款</figcaption>
+                          </figure>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
           </div>
