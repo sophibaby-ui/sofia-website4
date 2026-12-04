@@ -13,14 +13,38 @@ const PLANS = [
   { id: "whole",     count: 5, name: "年度全方位", price: 6000, desc: "同時照顧更多重要的生活面向。" },
 ];
 const THEMES = [
-  { t: "財富豐盛", en: "Abundance",   img: "abundance",   icon: "✺", x: "金錢安全感、資源運用與豐盛意識。",   f: "讓豐盛，從有意識的選擇開始。" },
-  { t: "健康平衡", en: "Wellbeing",   img: "wellbeing",   icon: "❋", x: "身心照顧、日常節奏與自我關懷。",     f: "把照顧自己，放回生活裡。" },
-  { t: "桃花良緣", en: "Love",        img: "love",        icon: "♡", x: "親密關係、情感連結與良好互動。",     f: "為值得的關係，留一點空間。" },
-  { t: "事業順遂", en: "Career",      img: "career",      icon: "↗", x: "工作方向、行動力與事業規劃。",       f: "用更清晰的腳步，走向下一站。" },
-  { t: "貴人善緣", en: "Connection",  img: "connection",  icon: "✧", x: "人際互動、合作資源與支持性連結。",   f: "讓好的連結，在生活裡發芽。" },
-  { t: "家庭和諧", en: "Home",        img: "home",        icon: "⌂", x: "親子、伴侶與家庭中的互相理解。",     f: "在熟悉的日常裡，重新靠近。" },
-  { t: "情緒安定", en: "Inner Peace", img: "peace",       icon: "☾", x: "情緒覺察、內在安全感與自我調適。",   f: "讓心，也有被好好安放的地方。" },
-  { t: "人生新局", en: "New Chapter", img: "new-chapter", icon: "☼", x: "轉變、新開始與個人目標聚焦。",       f: "下一頁，交給更清楚的自己。" },
+  { t: "財富穩進頻率", en: "Wealth", img: "t-wealth", icon: "💰",
+    x: "讓金錢流動得更有方向，也讓付出得到合適的回報。",
+    who: "收入起伏、想增加收入、改善金錢焦慮，或想提升自身價值感的人。",
+    focus: ["我清楚掌握自己的收入、支出與資源。", "我願意接受機會、報酬與他人的肯定。", "我把金錢投入真正重要且有價值的地方。", "我逐步建立穩定、安心且有餘裕的財務狀態。"] },
+  { t: "事業躍升頻率", en: "Career", img: "t-career", icon: "🚀",
+    x: "找準方向，把能力轉化成看得見的成果。",
+    who: "創業者、企業主、經營個人品牌，或正準備轉職與突破現況的人。",
+    focus: ["我清楚知道今年最值得投入的事業方向。", "我讓自己的專業被更多合適的人看見。", "我把想法轉化為可以執行的行動。", "我在工作中持續累積成果、影響力與選擇權。"] },
+  { t: "健康活力頻率", en: "Vitality", img: "t-health", icon: "🌿",
+    x: "照顧身體的根本，讓自己有足夠的體力走更長遠的路。",
+    who: "容易疲倦、睡眠不穩、體力下降，或想改善生活習慣與健康狀態的人。",
+    focus: ["我願意留意身體發出的訊息，及時休息與尋求合適的照護。", "我的睡眠、飲食與活動逐漸形成穩定的健康節奏。", "我找到適合自己的運動與恢復體力方式。", "我把健康放進生活安排裡，讓身體支持我完成想做的事。"] },
+  { t: "內在安穩頻率", en: "Inner Calm", img: "t-inner", icon: "🕊️",
+    x: "情緒來的時候，依然能夠陪自己走回穩定。",
+    who: "容易焦慮、想太多、情緒起伏較大，或經常受到外界影響的人。",
+    focus: ["我能辨認自己此刻真正的感受與需要。", "我願意給情緒一個被理解和整理的位置。", "面對突發狀況時，我能先安頓自己再回應。", "我逐漸建立屬於自己的內在安全感。"] },
+  { t: "價值綻放頻率", en: "Self-worth", img: "t-value", icon: "✨",
+    x: "看見自己的能力，也讓世界看見你的價值。",
+    who: "容易自我懷疑、習慣否定自己、害怕表達，或想增加自信與存在感的人。",
+    focus: ["我看得見自己的能力、特質與累積。", "我願意接住他人的欣賞與肯定。", "我能清楚表達自己的想法、需求與價值。", "我相信自己值得擁有更適合的機會與生活。"] },
+  { t: "貴人協作頻率", en: "Allies", img: "t-connection", icon: "🤝",
+    x: "遇見合適的人，讓彼此的資源與能力相互成就。",
+    who: "想拓展人脈、尋找合作、獲得引薦，或進入新市場與新圈層的人。",
+    focus: ["我清楚表達自己正在做什麼，以及需要什麼協助。", "我與理念相近、值得信任的人建立連結。", "我能辨認真正適合自己的合作機會。", "我的專業與資源，在良好的合作中持續擴展。"] },
+  { t: "關係共好頻率", en: "Relationships", img: "t-relationship", icon: "💞",
+    x: "讓在乎彼此的人，重新聽懂對方真正想說的話。",
+    who: "想改善伴侶、親子、家庭或重要人際關係的人。",
+    focus: ["我看見自己在關係中的感受、期待與反應。", "我能溫和而清楚地說出自己的需要。", "我願意聆聽對方，也尊重彼此的不同。", "我與重要的人建立真誠、穩定且有空間的連結。"] },
+  { t: "熱情重啟頻率", en: "Passion", img: "t-passion", icon: "🔥",
+    x: "找回想做一件事的期待，也找回願意持續投入的熱誠。",
+    who: "生活缺少動力、對很多事情提不起勁，或想重新找到興趣與人生方向的人。",
+    focus: ["我重新留意哪些事情會喚起我的好奇與期待。", "我願意為真正喜歡的事，踏出一個小小的行動。", "我在日常裡保留讓自己感到有活力的時間。", "我把短暫的熱情，培養成能夠長久投入的熱誠。"] },
 ];
 const money = n => "NT$" + Number(n).toLocaleString("en-US");
 const track = (name, params) => { try { if (window.gtag) window.gtag("event", name, params || {}); } catch (_) {} };
@@ -54,6 +78,7 @@ export default function Frequency2027({ go }) {
   const [showResult, setShowResult] = useState(false);
   const [copyStatus, setCopyStatus] = useState("");
   const [openFaq, setOpenFaq] = useState(null);
+  const [openThemes, setOpenThemes] = useState([]);
   const [floatOn, setFloatOn] = useState(true);
   useEffect(() => {
     const targets = [document.getElementById("f27-choose"), document.querySelector(".site-footer"), document.querySelector(".f27-hero")].filter(Boolean);
@@ -172,26 +197,36 @@ export default function Frequency2027({ go }) {
       <section className="frequency-section f27-themes">
         <div className="frequency-inner">
           <div className="fi">
-            <div className="frequency-label">Eight wishes</div>
-            <h2 className="frequency-heading">八種願望，每一種都值得</h2>
+            <div className="frequency-label">Eight frequencies</div>
+            <h2 className="frequency-heading">八種年度頻率，選出你今年最需要的</h2>
             <div className="frequency-rule" />
-            <p className="f27-sub">每一個主題，都是一個對自己的溫柔承諾。選擇最貼近你此刻生活的方向。</p>
+            <p className="f27-sub">每一個主題，都是一個對自己的溫柔承諾。看看「適合對象」，展開後是這一整年會陪著你的頻率焦點。</p>
           </div>
-          <div className="f27-theme-grid">
-            {THEMES.map((th, i) => (
-              <article className="f27-theme fi" key={th.t}>
-                <figure>
-                  <img src={`/2027/img/${th.img}.webp`} alt="" width="720" height="900" loading="lazy" decoding="async" />
-                  <span className="f27-theme-icon" aria-hidden="true">{th.icon}</span>
-                </figure>
-                <div className="f27-theme-body">
-                  <div className="f27-theme-n">{String(i + 1).padStart(2, "0")} / {th.en}</div>
-                  <h3>{th.t}</h3>
-                  <p>{th.x}</p>
-                  <div className="f27-theme-foot">{th.f}</div>
-                </div>
-              </article>
-            ))}
+          <div className="f27-theme-grid fi">
+            {THEMES.map((th, i) => {
+              const open = openThemes.includes(i);
+              return (
+                <article className={"f27-theme" + (open ? " is-open" : "")} key={th.t}>
+                  <figure>
+                    <img src={`/2027/img/${th.img}.webp`} alt="" width="960" height="640" loading="lazy" decoding="async" />
+                  </figure>
+                  <div className="f27-theme-body">
+                    <div className="f27-theme-n">{String(i + 1).padStart(2, "0")} / {th.en}</div>
+                    <h3><span className="f27-emoji" aria-hidden="true">{th.icon}</span>{th.t}</h3>
+                    <p className="f27-theme-x">{th.x}</p>
+                    <div className="f27-who"><span>適合對象</span><p>{th.who}</p></div>
+                    <button type="button" className="f27-toggle" aria-expanded={open} aria-controls={`f27-focus-${i}`}
+                      onClick={() => { setOpenThemes(o => open ? o.filter(x => x !== i) : [...o, i]); if (!open) track("f2027_theme_expand", { theme: th.t }); }}>
+                      {open ? "收起" : "展開整年的頻率焦點"}<i aria-hidden="true">{open ? "−" : "+"}</i>
+                    </button>
+                    <div className="f27-focus" id={`f27-focus-${i}`} hidden={!open}>
+                      <div className="f27-focus-title">整年的頻率焦點</div>
+                      <ul>{th.focus.map(f => <li key={f}>{f}</li>)}</ul>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         </div>
       </section>
