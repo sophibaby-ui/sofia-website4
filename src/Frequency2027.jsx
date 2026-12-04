@@ -7,11 +7,13 @@ const PREVIEW = false;
 const LINE_ID = "@567avtfh";
 const ADDON_PRICE = 1500;            // 年度中加入一個主題
 const SESSION_DISCOUNT = "9 折";     // 開始後一年內的個人會談
+const UNIT_PRICE = 1360;             // 自選方案每個頻率
 const PLANS = [
-  { id: "focus",     count: 2, name: "年度聚焦",   price: 3000, desc: "把心力放在最重要的兩件事。" },
-  { id: "abundance", count: 3, name: "年度豐盛",   price: 4200, desc: "工作、關係與生活，找到自己的節奏。", featured: true },
-  { id: "whole",     count: 5, name: "年度全方位", price: 6000, desc: "同時照顧更多重要的生活面向。" },
+  { id: "focus", min: 2, max: 2, name: "年度聚焦",   price: 3000,  short: "2 個頻率",  desc: "把心力放在最重要的兩件事。" },
+  { id: "flex",  min: 3, max: 7, name: "年度自選",   unit: UNIT_PRICE, short: "3～7 個自選", desc: "工作、關係與生活，挑出今年真正重要的。", featured: true },
+  { id: "all",   min: 8, max: 8, name: "年度全方位", price: 10000, short: "8 個全選",  desc: "一次照顧生活的每一個面向。" },
 ];
+const planPrice = (p, n) => p.unit ? p.unit * n : p.price;
 const THEMES = [
   { t: "財富穩進頻率", en: "Wealth", img: "t-wealth", icon: "💰",
     x: "讓金錢流動得更有方向，也讓付出得到合適的回報。",
@@ -73,7 +75,7 @@ function usePageMeta() {
 export default function Frequency2027({ go }) {
   useFade27();
   usePageMeta();
-  const [planId, setPlanId] = useState("abundance");
+  const [planId, setPlanId] = useState("flex");
   const [chosen, setChosen] = useState([]);
   const [showResult, setShowResult] = useState(false);
   const [copyStatus, setCopyStatus] = useState("");
@@ -88,30 +90,34 @@ export default function Frequency2027({ go }) {
     return () => ob.disconnect();
   }, []);
   const plan = PLANS.find(p => p.id === planId);
-  const remaining = plan.count - chosen.length;
+  const n = chosen.length;
+  const valid = n >= plan.min && n <= plan.max;
+  const canAdd = n < plan.max;
+  const price = planPrice(plan, Math.max(n, plan.min));
 
   const scrollToChoose = () => document.getElementById("f27-choose")?.scrollIntoView({ behavior: "smooth", block: "start" });
   const pickPlan = (id, scroll) => {
     const next = PLANS.find(p => p.id === id);
     if (id !== planId) track("f2027_plan", { plan: id });
     setPlanId(id);
-    setChosen(c => c.slice(0, next.count));
+    setChosen(c => next.id === "all" ? THEMES.map(t => t.t) : c.slice(0, next.max));
     setShowResult(false);
     if (scroll) scrollToChoose();
   };
   const toggle = t => {
     setShowResult(false);
-    setChosen(c => c.includes(t) ? c.filter(x => x !== t) : (c.length < plan.count ? [...c, t] : c));
+    if (plan.id === "all") return;
+    setChosen(c => c.includes(t) ? c.filter(x => x !== t) : (c.length < plan.max ? [...c, t] : c));
   };
   const message = useMemo(() =>
-    `Sofia 你好，我想了解《2027 年度好運頻率計畫》。\n\n我選擇：${plan.name}（${plan.count} 項）\n方案價格：${money(plan.price)}\n年度主題：${chosen.join("、")}\n\n想請你提供付款方式與報名資訊，謝謝！`,
-    [plan, chosen]);
+    `Sofia 你好，我想了解《2027 年度好運頻率計畫》。\n\n我選擇：${plan.name}（${n} 項）\n方案價格：${money(price)}\n年度主題：${chosen.join("、")}\n\n想請你提供付款方式與報名資訊，謝謝！`,
+    [plan, chosen, n, price]);
   const lineHref = "https://line.me/R/oaMessage/" + encodeURIComponent(LINE_ID) + "/?" + encodeURIComponent(message);
   const compose = () => {
-    if (remaining !== 0) return;
+    if (!valid) return;
     setShowResult(true);
     setCopyStatus("手機可直接按「開啟 LINE」，訊息會自動帶入；電腦版請先複製再貼到 LINE。");
-    track("f2027_compose", { plan: plan.id, themes: chosen.join("|") });
+    track("f2027_compose", { plan: plan.id, count: n, value: price, themes: chosen.join("|") });
     setTimeout(() => document.getElementById("f27-result")?.scrollIntoView({ behavior: "smooth", block: "nearest" }), 50);
   };
   const copy = async () => {
@@ -123,7 +129,7 @@ export default function Frequency2027({ go }) {
   };
 
   const faqs = [
-    ["可以選擇幾個主題？", `可以依需求選擇 2、3 或 5 項主題。年度中如果想再加入新的主題，隨時都可以，每多加一項 ${money(ADDON_PRICE)}。`],
+    ["可以選擇幾個主題？", `可以依需求自由選擇：2 個 ${money(3000)}；3～7 個每個 ${money(UNIT_PRICE)}；8 個全選 ${money(10000)}。年度中如果想再加入新的主題，隨時都可以，每多加一項 ${money(ADDON_PRICE)}。`],
     ["什麼時候可以開始？", "隨時都可以開始，不需要等到 1 月 1 日。從你開始的那一天起算，連續一整年。報名後，Sofia 會依照你選擇的主題完成年度設定，並在一開始就提供你的專屬年度頻率藍圖。"],
     ["專屬年度頻率藍圖什麼時候收到？", "在年度計畫開始時，你就會收到一份電子版《個人年度頻率藍圖》，內容依你所選的主題與實際分析資料整理。"],
     ["參加年度計畫還有其他好處嗎？", `有。從年度計畫開始起的一整年內，你與 Sofia 的每一次個人會談都享 ${SESSION_DISCOUNT}優惠。`],
@@ -147,7 +153,7 @@ export default function Frequency2027({ go }) {
             安排<strong>一整年的專屬頻率支持</strong>。
           </p>
           <div className="frequency-tags fi">
-            {["隨時開始 · 走滿一年", "2 / 3 / 5 項自由選擇", "開始即享專屬藍圖", `一年內會談 ${SESSION_DISCOUNT}`].map(t => <span className="frequency-tag" key={t}>{t}</span>)}
+            {["隨時開始 · 走滿一年", "2～8 項自由選擇", "開始即享專屬藍圖", `一年內會談 ${SESSION_DISCOUNT}`].map(t => <span className="frequency-tag" key={t}>{t}</span>)}
           </div>
           <div className="f27-hero-actions fi">
             <button className="bp f27-bp-light" onClick={scrollToChoose}>挑選我的年度主題</button>
@@ -245,16 +251,17 @@ export default function Frequency2027({ go }) {
                 {p.featured && <div className="f27-ribbon">熱門選擇</div>}
                 <div className="f27-plan-n">Plan {String(i + 1).padStart(2, "0")}</div>
                 <h3>{p.name}</h3>
-                <div className="f27-plan-count">自由選擇 {p.count} 個年度主題</div>
-                <div className="f27-price"><small>NT$</small>{p.price.toLocaleString("en-US")}</div>
+                <div className="f27-plan-count">{p.id === "focus" ? "選擇 2 個年度頻率" : p.id === "flex" ? "自由選擇 3～7 個年度頻率" : "8 個年度頻率全部包含"}</div>
+                <div className="f27-price"><small>NT$</small>{(p.unit || p.price).toLocaleString("en-US")}{p.unit && <span className="f27-per"> / 個</span>}</div>
+                {p.unit ? <div className="f27-price-note">3 個 {money(p.unit * 3)} 起，最多 7 個 {money(p.unit * 7)}</div> : <div className="f27-price-note">{p.id === "focus" ? "每個 NT$1,500" : "平均每個 NT$1,250"}</div>}
                 <p className="f27-plan-desc">{p.desc}</p>
                 <ul>
-                  <li>{p.count} 項年度主題設定</li>
+                  <li>{p.id === "focus" ? "2 項年度頻率設定" : p.id === "flex" ? "3～7 項，依需要自由搭配" : "8 項頻率全部包含"}</li>
                   <li>隨時開始，一整年頻率支持</li>
                   <li>開始即提供專屬年度藍圖</li>
                   <li>一年內個人會談 {SESSION_DISCOUNT}</li>
                 </ul>
-                <button className={p.featured ? "bp" : "f27-outline"} onClick={() => pickPlan(p.id, true)} aria-label={`挑選${p.name}（${p.count} 個主題）`}>挑選這個方案</button>
+                <button className={p.featured ? "bp" : "f27-outline"} onClick={() => pickPlan(p.id, true)} aria-label={`挑選${p.name}（${p.short}）`}>挑選這個方案</button>
               </article>
             ))}
           </div>
@@ -304,29 +311,33 @@ export default function Frequency2027({ go }) {
             <div className="f27-sel-plans" role="group" aria-label="年度方案">
               {PLANS.map(p => (
                 <button key={p.id} type="button" aria-pressed={p.id === planId} className="f27-sel-plan" onClick={() => pickPlan(p.id)}>
-                  <strong>{p.count} 個主題</strong><small>{money(p.price)}</small>
+                  <strong>{p.short}</strong><small>{p.unit ? `每個 ${money(p.unit)}` : money(p.price)}</small>
                 </button>
               ))}
             </div>
-            <div className="f27-step second"><span>Step 02</span><h3>挑選 {plan.count} 個年度主題</h3><small aria-live="polite">{remaining ? `還可以選 ${remaining} 項` : "已完成選擇 ✓"}</small></div>
+            <div className="f27-step second"><span>Step 02</span><h3>{plan.id === "all" ? "8 個頻率全部包含" : plan.id === "flex" ? "挑選 3～7 個年度頻率" : "挑選 2 個年度頻率"}</h3><small aria-live="polite">{
+              plan.id === "all" ? "全部已選 ✓" :
+              n < plan.min ? `${plan.id === "flex" ? "至少" : ""}還要選 ${plan.min - n} 項` :
+              canAdd ? `已選 ${n} 項 · 還可以再加 ${plan.max - n} 項` : `已選滿 ${n} 項 ✓`}</small></div>
             <div className="f27-sel-themes">
               {THEMES.map(th => {
                 const on = chosen.includes(th.t);
                 return (
-                  <label key={th.t} className={"f27-opt" + (on ? " on" : "") + (!on && remaining === 0 ? " off" : "")}>
-                    <input type="checkbox" checked={on} disabled={!on && remaining === 0} onChange={() => toggle(th.t)} />
+                  <label key={th.t} className={"f27-opt" + (on ? " on" : "") + ((!on && !canAdd) || plan.id === "all" ? " off" : "")}>
+                    <input type="checkbox" checked={on} disabled={(!on && !canAdd) || plan.id === "all"} onChange={() => toggle(th.t)} />
                     <i aria-hidden="true">{th.icon}</i><span>{th.t}</span>
                   </label>
                 );
               })}
             </div>
             <div className="f27-summary" aria-live="polite">
-              <div><span>你的年度計畫</span><strong>{plan.name} · {plan.count} 項主題</strong></div>
-              <div className="f27-summary-price">{money(plan.price)}</div>
+              <div><span>你的年度計畫</span><strong>{plan.name} · {Math.max(n, plan.min)} 項頻率</strong></div>
+              <div className="f27-summary-price">{money(price)}{plan.unit && n < plan.min ? <small> 起</small> : null}</div>
             </div>
+            {plan.id === "flex" && n === 7 && <button type="button" className="f27-upsell" onClick={() => pickPlan("all")}>再多 {money(10000 - UNIT_PRICE * 7)}，就能 8 個全選 →</button>}
             <div className="f27-tags">{chosen.length ? chosen.map(c => <span key={c}>{c}</span>) : <span className="empty">尚未選擇主題</span>}</div>
-            <button className="bp f27-submit" type="button" disabled={remaining !== 0} onClick={compose}>
-              {remaining ? `請先選滿 ${plan.count} 個主題` : "整理我的 LINE 詢問訊息"}
+            <button className="bp f27-submit" type="button" disabled={!valid} onClick={compose}>
+              {valid ? "整理我的 LINE 詢問訊息" : plan.id === "flex" ? `請至少選 ${plan.min} 個頻率` : `請先選滿 ${plan.min} 個頻率`}
             </button>
             <p className="f27-explain">訊息由你自己確認後送出；此網頁不會收集或傳送任何個人資料。</p>
             {showResult && (
