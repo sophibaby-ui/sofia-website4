@@ -213,13 +213,17 @@ export default function Frequency2027({ go }) {
               const open = openThemes.includes(i);
               return (
                 <article className={"f27-theme" + (open ? " is-open" : "")} key={th.t}>
-                  <figure>
-                    <img src={`/2027/img/${th.img}.webp`} alt="" width="960" height="640" loading="lazy" decoding="async" />
-                  </figure>
                   <div className="f27-theme-body">
-                    <div className="f27-theme-n">{String(i + 1).padStart(2, "0")} / {th.en}</div>
-                    <h3><span className="f27-emoji" aria-hidden="true">{th.icon}</span>{th.t}</h3>
-                    <p className="f27-theme-x">{th.x}</p>
+                    <div className="f27-theme-head">
+                      <figure className="f27-thumb">
+                        <img src={`/2027/img/${th.img}.webp`} alt="" width="960" height="640" loading="lazy" decoding="async" />
+                      </figure>
+                      <div>
+                        <div className="f27-theme-n">{String(i + 1).padStart(2, "0")} / {th.en}</div>
+                        <h3><span className="f27-emoji" aria-hidden="true">{th.icon}</span>{th.t}</h3>
+                        <p className="f27-theme-x">{th.x}</p>
+                      </div>
+                    </div>
                     <div className="f27-who"><span>適合對象</span><p>{th.who}</p></div>
                     <button type="button" className="f27-toggle" aria-expanded={open} aria-controls={`f27-focus-${i}`}
                       onClick={() => { setOpenThemes(o => open ? o.filter(x => x !== i) : [...o, i]); if (!open) track("f2027_theme_expand", { theme: th.t }); }}>
