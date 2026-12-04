@@ -294,3 +294,10 @@
   .f27 .f27-opt span{white-space:nowrap}
 }
 @media(prefers-reduced-motion:reduce){.f27-focus{animation:none}}
+/* 價格 v2 */
+.f27-per{font-family:'Noto Sans TC',sans-serif;font-size:16px;color:var(--soft);letter-spacing:.04em}
+.f27-price-note{font-size:13px;color:var(--f27-gold);margin:-2px 0 10px}
+.f27-upsell{display:block;width:100%;margin-top:12px;background:rgba(242,221,180,.45);border:1px dashed var(--gold);color:var(--forest);padding:10px 12px;font:400 13.5px 'Noto Sans TC',sans-serif;cursor:pointer;text-align:center}
+.f27-upsell:hover{background:rgba(242,221,180,.75)}
+.f27 .f27-sel-plan small{white-space:nowrap}
+.f27-summary-price small{font-family:"Noto Sans TC",sans-serif;font-size:14px;color:var(--soft)}
