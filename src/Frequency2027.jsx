@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import QRCode from "qrcode";
 import "./frequency2027.css";
 
 /* ─── 2027 年度好運頻率計畫（/2027）──────────────────────────────
@@ -14,38 +15,50 @@ const PLANS = [
   { id: "all",   min: 8, max: 8, name: "年度全方位", price: 10000, short: "8 個全選",  desc: "一次照顧生活的每一個面向。" },
 ];
 const planPrice = (p, n) => p.unit ? p.unit * n : p.price;
+/* 藍新金流快速收款連結：依頻率數量對應固定金額 */
+const PAY_LINKS = {
+  2: "https://core.newebpay.com/EPG/FFI1120425002/tseZ7E",
+  3: "https://core.newebpay.com/EPG/FFI1120425002/9SJNbm",
+  4: "https://core.newebpay.com/EPG/FFI1120425002/s87QCs",
+  5: "https://core.newebpay.com/EPG/FFI1120425002/6JMPh9",
+  6: "https://core.newebpay.com/EPG/FFI1120425002/5Gl80f",
+  7: "https://core.newebpay.com/EPG/FFI1120425002/XkPYTZ",
+  8: "https://core.newebpay.com/EPG/FFI1120425002/YQTeE4",
+};
+const LINE_ADD_URL = "https://line.me/R/ti/p/%40567avtfh";
+const ADDON_LINK = "https://core.newebpay.com/EPG/FFI1120425002/LS9ifT";
 const THEMES = [
   { t: "財富穩進頻率", en: "Wealth", img: "t-wealth", icon: "💰",
     x: "讓金錢流動得更有方向，也讓付出得到合適的回報。",
-    who: "收入起伏、想增加收入、改善金錢焦慮，或想提升自身價值感的人。",
+    who: ["更清楚自己的金錢流向，月底打開帳戶時多一份踏實。", "在收入起伏中，練習穩穩地安排與規劃。", "自在地為自己的專業開價，相信自己值得合適的報酬。"],
     focus: ["我清楚掌握自己的收入、支出與資源。", "我願意接受機會、報酬與他人的肯定。", "我把金錢投入真正重要且有價值的地方。", "我逐步建立穩定、安心且有餘裕的財務狀態。"] },
   { t: "事業躍升頻率", en: "Career", img: "t-career", icon: "🚀",
     x: "找準方向，把能力轉化成看得見的成果。",
-    who: "創業者、企業主、經營個人品牌，或正準備轉職與突破現況的人。",
+    who: ["讓這一年的努力，累積成看得見的成果。", "讓專業被更多對的人看見，更有自信地把握眼前的機會。", "轉職、創業或經營品牌時，清楚知道下一步該往哪裡走。"],
     focus: ["我清楚知道今年最值得投入的事業方向。", "我讓自己的專業被更多合適的人看見。", "我把想法轉化為可以執行的行動。", "我在工作中持續累積成果、影響力與選擇權。"] },
   { t: "健康活力頻率", en: "Vitality", img: "t-health", icon: "🌿",
-    x: "照顧身體的根本，讓自己有足夠的體力走更長遠的路。",
-    who: "容易疲倦、睡眠不穩、體力下降，或想改善生活習慣與健康狀態的人。",
+    x: "把照顧身體放回生活的中心，陪自己走更長遠的路。",
+    who: ["更願意留意身體的訊息，把休息好好放進生活裡。", "把照顧自己排進行程，不再總是把身體擺在最後。", "找到適合自己的運動與飲食節奏，忙碌時也能慢慢持續。"],
     focus: ["我願意留意身體發出的訊息，及時休息與尋求合適的照護。", "我的睡眠、飲食與活動逐漸形成穩定的健康節奏。", "我找到適合自己的運動與恢復體力方式。", "我把健康放進生活安排裡，讓身體支持我完成想做的事。"] },
   { t: "內在安穩頻率", en: "Inner Calm", img: "t-inner", icon: "🕊️",
     x: "情緒來的時候，依然能夠陪自己走回穩定。",
-    who: "容易焦慮、想太多、情緒起伏較大，或經常受到外界影響的人。",
+    who: ["聽到一句話時，能先停下來，給自己一點空間。", "情緒來的時候，學著溫柔地陪伴自己。", "更清楚自己的感受，少一點被別人的眼光左右。"],
     focus: ["我能辨認自己此刻真正的感受與需要。", "我願意給情緒一個被理解和整理的位置。", "面對突發狀況時，我能先安頓自己再回應。", "我逐漸建立屬於自己的內在安全感。"] },
   { t: "價值綻放頻率", en: "Self-worth", img: "t-value", icon: "✨",
     x: "看見自己的能力，也讓世界看見你的價值。",
-    who: "容易自我懷疑、習慣否定自己、害怕表達，或想增加自信與存在感的人。",
+    who: ["知道自己是值得擁有幸運與幸福的。", "在工作和關係裡勇敢說出想法，自在地做自己。", "相信現在的自己已經足夠好，勇敢踏出每一步。"],
     focus: ["我看得見自己的能力、特質與累積。", "我願意接住他人的欣賞與肯定。", "我能清楚表達自己的想法、需求與價值。", "我相信自己值得擁有更適合的機會與生活。"] },
   { t: "貴人協作頻率", en: "Allies", img: "t-connection", icon: "🤝",
     x: "遇見合適的人，讓彼此的資源與能力相互成就。",
-    who: "想拓展人脈、尋找合作、獲得引薦，或進入新市場與新圈層的人。",
+    who: ["需要幫忙時能自在開口，身邊有人願意接住你。", "遇見理念相近、真心願意互相成就的夥伴。", "順利走進新的圈子與市場，找到通往機會的那扇門。"],
     focus: ["我清楚表達自己正在做什麼，以及需要什麼協助。", "我與理念相近、值得信任的人建立連結。", "我能辨認真正適合自己的合作機會。", "我的專業與資源，在良好的合作中持續擴展。"] },
   { t: "關係共好頻率", en: "Relationships", img: "t-relationship", icon: "💞",
     x: "讓在乎彼此的人，重新聽懂對方真正想說的話。",
-    who: "想改善伴侶、親子、家庭或重要人際關係的人。",
+    who: ["和在乎的人好好說話，讓溝通不再變成爭吵。", "和伴侶、家人重新靠近，說出口的話能被聽見。", "在關係裡被理解、被珍惜，付出與接受都剛剛好。"],
     focus: ["我看見自己在關係中的感受、期待與反應。", "我能溫和而清楚地說出自己的需要。", "我願意聆聽對方，也尊重彼此的不同。", "我與重要的人建立真誠、穩定且有空間的連結。"] },
   { t: "熱情重啟頻率", en: "Passion", img: "t-passion", icon: "🔥",
     x: "找回想做一件事的期待，也找回願意持續投入的熱誠。",
-    who: "生活缺少動力、對很多事情提不起勁，或想重新找到興趣與人生方向的人。",
+    who: ["清楚知道自己為了什麼而努力，每天都過得有意義。", "重新找回讓自己眼睛發亮的事，並且持續投入。", "告別停滯的狀態，從一個小小的行動開始改變。"],
     focus: ["我重新留意哪些事情會喚起我的好奇與期待。", "我願意為真正喜歡的事，踏出一個小小的行動。", "我在日常裡保留讓自己感到有活力的時間。", "我把短暫的熱情，培養成能夠長久投入的熱誠。"] },
 ];
 const money = n => "NT$" + Number(n).toLocaleString("en-US");
@@ -110,13 +123,23 @@ export default function Frequency2027({ go }) {
     setChosen(c => c.includes(t) ? c.filter(x => x !== t) : (c.length < plan.max ? [...c, t] : c));
   };
   const message = useMemo(() =>
-    `Sofia 你好，我想了解《2027 年度好運頻率計畫》。\n\n我選擇：${plan.name}（${n} 項）\n方案價格：${money(price)}\n年度主題：${chosen.join("、")}\n\n想請你提供付款方式與報名資訊，謝謝！`,
+    `Sofia 你好，我想了解《2027 年度好運頻率計畫》。\n\n我選擇：${plan.name}（${n} 項）\n方案價格：${money(price)}\n年度主題：${chosen.join("、")}\n\n我會透過網站上的付款連結完成付款，再麻煩你協助設定，謝謝！`,
     [plan, chosen, n, price]);
+  const payHref = valid ? PAY_LINKS[n] : null;
+  const [qr, setQr] = useState("");
+  const [lineQr, setLineQr] = useState("");
+  useEffect(() => {
+    QRCode.toDataURL(LINE_ADD_URL, { margin: 1, width: 300, color: { dark: "#3D5A4C", light: "#FFFDF9" } }).then(setLineQr).catch(() => {});
+  }, []);
+  useEffect(() => {
+    if (!showResult || !payHref) { setQr(""); return; }
+    QRCode.toDataURL(payHref, { margin: 1, width: 360, color: { dark: "#3D5A4C", light: "#FFFDF9" } }).then(setQr).catch(() => setQr(""));
+  }, [showResult, payHref]);
   const lineHref = "https://line.me/R/oaMessage/" + encodeURIComponent(LINE_ID) + "/?" + encodeURIComponent(message);
   const compose = () => {
     if (!valid) return;
     setShowResult(true);
-    setCopyStatus("手機可直接按「開啟 LINE」，訊息會自動帶入；電腦版請先複製再貼到 LINE。");
+    setCopyStatus(window.matchMedia("(max-width: 768px), (pointer: coarse)").matches ? "按「開啟 LINE」，訊息會自動帶入官方帳號的對話框。" : "電腦版請先按「複製訊息」，再用手機掃描右側 QR Code 加入官方 LINE，貼上傳送即可。");
     track("f2027_compose", { plan: plan.id, count: n, value: price, themes: chosen.join("|") });
     setTimeout(() => document.getElementById("f27-result")?.scrollIntoView({ behavior: "smooth", block: "nearest" }), 50);
   };
@@ -195,7 +218,7 @@ export default function Frequency2027({ go }) {
               <article className="f27-inc fi" key={n}><div className="f27-inc-n">{n}</div><h3>{t}</h3><p>{x}</p></article>
             ))}
           </div>
-          <p className="f27-addon fi">年度中想再加入新的主題，隨時都可以，每多加一項 <strong>{money(ADDON_PRICE)}</strong>。</p>
+          <p className="f27-addon fi">年度中想再加入新的主題，隨時都可以，每多加一項 <strong>{money(ADDON_PRICE)}</strong>。<a className="f27-addon-link" href={ADDON_LINK} target="_blank" rel="noopener noreferrer" onClick={() => track("f2027_pay", { plan: "addon", count: 1, value: ADDON_PRICE, currency: "TWD" })}>已參加計畫，前往加購付款 →</a></p>
         </div>
       </section>
 
@@ -213,14 +236,18 @@ export default function Frequency2027({ go }) {
               const open = openThemes.includes(i);
               return (
                 <article className={"f27-theme" + (open ? " is-open" : "")} key={th.t}>
-                  <figure>
-                    <img src={`/2027/img/${th.img}.webp`} alt="" width="960" height="640" loading="lazy" decoding="async" />
-                  </figure>
                   <div className="f27-theme-body">
-                    <div className="f27-theme-n">{String(i + 1).padStart(2, "0")} / {th.en}</div>
-                    <h3><span className="f27-emoji" aria-hidden="true">{th.icon}</span>{th.t}</h3>
-                    <p className="f27-theme-x">{th.x}</p>
-                    <div className="f27-who"><span>適合對象</span><p>{th.who}</p></div>
+                    <div className="f27-theme-head">
+                      <figure className="f27-thumb">
+                        <img src={`/2027/img/${th.img}.webp`} alt="" width="960" height="640" loading="lazy" decoding="async" />
+                      </figure>
+                      <div>
+                        <div className="f27-theme-n">{String(i + 1).padStart(2, "0")} / {th.en}</div>
+                        <h3><span className="f27-emoji" aria-hidden="true">{th.icon}</span>{th.t}</h3>
+                        <p className="f27-theme-x">{th.x}</p>
+                      </div>
+                    </div>
+                    <div className="f27-who"><span>適合對象｜如果你希望……</span><ul>{th.who.map(w => <li key={w}>{w}</li>)}</ul></div>
                     <button type="button" className="f27-toggle" aria-expanded={open} aria-controls={`f27-focus-${i}`}
                       onClick={() => { setOpenThemes(o => open ? o.filter(x => x !== i) : [...o, i]); if (!open) track("f2027_theme_expand", { theme: th.t }); }}>
                       {open ? "收起" : "展開整年的頻率焦點"}<i aria-hidden="true">{open ? "−" : "+"}</i>
@@ -234,6 +261,17 @@ export default function Frequency2027({ go }) {
               );
             })}
           </div>
+        </div>
+      </section>
+
+      {/* QUOTE */}
+      <section className="f27-quote-band">
+        <div className="frequency-inner">
+          <blockquote className="f27-bigquote fi">
+            <span aria-hidden="true">“</span>
+            <p>當你先準備好了，<br />機會來臨時，也才能夠接得下來。</p>
+            <cite>— Sofia</cite>
+          </blockquote>
         </div>
       </section>
 
@@ -337,18 +375,54 @@ export default function Frequency2027({ go }) {
             {plan.id === "flex" && n === 7 && <button type="button" className="f27-upsell" onClick={() => pickPlan("all")}>再多 {money(10000 - UNIT_PRICE * 7)}，就能 8 個全選 →</button>}
             <div className="f27-tags">{chosen.length ? chosen.map(c => <span key={c}>{c}</span>) : <span className="empty">尚未選擇主題</span>}</div>
             <button className="bp f27-submit" type="button" disabled={!valid} onClick={compose}>
-              {valid ? "整理我的 LINE 詢問訊息" : plan.id === "flex" ? `請至少選 ${plan.min} 個頻率` : `請先選滿 ${plan.min} 個頻率`}
+              {valid ? "下一步：傳 LINE 並付款" : plan.id === "flex" ? `請至少選 ${plan.min} 個頻率` : `請先選滿 ${plan.min} 個頻率`}
             </button>
             <p className="f27-explain">訊息由你自己確認後送出；此網頁不會收集或傳送任何個人資料。</p>
             {showResult && (
               <div className="f27-result" id="f27-result">
-                <h4>你的詢問訊息已整理好 ✧</h4>
-                <textarea id="f27-text" readOnly value={message} aria-label="LINE 詢問訊息" />
-                <div className="f27-result-actions">
-                  <a className="bp" href={lineHref} target="_blank" rel="noopener noreferrer" onClick={() => track("f2027_line", { plan: plan.id })}>開啟 LINE，帶入這段訊息</a>
-                  <button type="button" className="f27-outline" onClick={copy}>複製訊息</button>
+                <div className="f27-pay-step">
+                  <div className="f27-pay-n">01</div>
+                  <div className="f27-pay-body">
+                    <h4>傳 LINE 告訴 Sofia 你選的頻率</h4>
+                    <textarea id="f27-text" readOnly value={message} aria-label="LINE 詢問訊息" />
+                    <div className="f27-pay-row">
+                      <div className="f27-pay-cta">
+                        <div className="f27-result-actions">
+                          <a className="bp" href={lineHref} target="_blank" rel="noopener noreferrer" onClick={() => track("f2027_line", { plan: plan.id })}>開啟 LINE，帶入這段訊息</a>
+                          <button type="button" className="f27-outline" onClick={copy}>複製訊息</button>
+                        </div>
+                        <p role="status">{copyStatus}</p>
+                      </div>
+                      {lineQr && (
+                        <figure className="f27-qr">
+                          <img src={lineQr} alt="Sofia 官方 LINE @567avtfh 的 QR Code" width="148" height="148" />
+                          <figcaption>手機掃描<br />加入官方 LINE</figcaption>
+                        </figure>
+                      )}
+                    </div>
+                  </div>
                 </div>
-                <p role="status">{copyStatus}</p>
+                {payHref && (
+                  <div className="f27-pay-step">
+                    <div className="f27-pay-n">02</div>
+                    <div className="f27-pay-body">
+                      <h4>前往付款</h4>
+                      <p className="f27-pay-amt">{plan.name} · {n} 項頻率　<strong>{money(price)}</strong></p>
+                      <div className="f27-pay-row">
+                        <div className="f27-pay-cta">
+                          <a className="bp f27-pay-btn" href={payHref} target="_blank" rel="noopener noreferrer" onClick={() => track("f2027_pay", { plan: plan.id, count: n, value: price, currency: "TWD" })}>前往藍新金流付款 {money(price)}</a>
+                          <p className="f27-pay-note">付款頁面由藍新金流提供，金額已依你的選擇設定好。</p>
+                        </div>
+                        {qr && (
+                          <figure className="f27-qr">
+                            <img src={qr} alt={`付款 QR Code，金額 ${money(price)}`} width="148" height="148" />
+                            <figcaption>用手機掃描付款</figcaption>
+                          </figure>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -372,7 +446,7 @@ export default function Frequency2027({ go }) {
                 <div className="frequency-faq-answer">{a}</div>
               </div>
             ))}
-            <div className="frequency-note">本頁「好運」「頻率」等用語用於個人意圖與探索性描述。TimeWaver 與頻率調整屬於自我覺察及生活狀態整理的輔助工具，不進行疾病診斷或治療。</div>
+            <div className="frequency-note">本頁「好運」「頻率」等用語用於個人意圖與探索性描述。TimeWaver 與頻率調整屬於自我覺察及生活狀態整理的輔助工具，不進行疾病診斷或治療。實際感受因人而異，本服務不保證特定結果，也不取代醫療、心理或其他專業協助。</div>
           </div>
         </div>
       </section>

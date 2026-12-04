@@ -301,3 +301,52 @@
 .f27-upsell:hover{background:rgba(242,221,180,.75)}
 .f27 .f27-sel-plan small{white-space:nowrap}
 .f27-summary-price small{font-family:"Noto Sans TC",sans-serif;font-size:14px;color:var(--soft)}
+
+/* ───── 主題卡：左上角小圖 ───── */
+.f27-theme-head{display:grid;grid-template-columns:112px 1fr;gap:20px;align-items:center;margin-bottom:16px}
+.f27 .f27-thumb{margin:0;width:112px;height:112px;border-radius:14px;overflow:hidden;background:#F6EBDD;box-shadow:0 6px 18px rgba(60,52,38,.10);border:1px solid rgba(234,216,196,.9);aspect-ratio:auto}
+.f27 .f27-thumb img{width:100%;height:100%;object-fit:cover;object-position:center;display:block}
+.f27 .f27-theme-head h3{margin:2px 0 6px}
+.f27 .f27-theme-head .f27-theme-x{margin-bottom:0}
+.f27 .f27-theme-body{padding:24px 26px 22px}
+@media(max-width:768px){
+  .f27-theme-head{grid-template-columns:84px 1fr;gap:14px;margin-bottom:14px;align-items:start}
+  .f27 .f27-thumb{width:84px;height:84px;border-radius:12px}
+  .f27 .f27-theme-body{padding:18px 16px 16px}
+  .f27 .f27-theme-head h3{font-size:18px !important;gap:6px}
+  .f27 .f27-theme .f27-theme-head .f27-theme-x{font-size:14px !important;line-height:1.7 !important}
+}
+/* 適合對象：痛點清單 */
+.f27-who ul{list-style:none;margin:0;padding:0}
+.f27-who li{position:relative;padding:4px 0 4px 16px;font-size:14px;line-height:1.8;color:var(--text)}
+.f27-who li::before{content:"";position:absolute;left:2px;top:13px;width:5px;height:5px;border-radius:50%;background:var(--gold)}
+@media(max-width:768px){.f27-who li{font-size:13.5px;line-height:1.75}}
+/* 引言 */
+.f27-quote-band{position:relative;padding:72px 0;background:
+  radial-gradient(50% 120% at 15% 50%,rgba(246,198,164,.45),transparent 70%),
+  radial-gradient(45% 110% at 90% 40%,rgba(216,195,203,.4),transparent 70%),
+  #F8F1E8;text-align:center}
+.f27-bigquote{margin:0 auto;max-width:640px}
+.f27-bigquote>span{display:block;font-family:'Cormorant Garamond',serif;font-size:72px;line-height:.6;color:var(--gold);margin-bottom:14px}
+.f27 .f27-bigquote p{font-family:'Noto Serif TC',serif;font-weight:300;font-size:clamp(20px,2.6vw,28px) !important;line-height:1.8 !important;color:var(--forest) !important;letter-spacing:.06em;margin:0}
+.f27-bigquote cite{display:block;margin-top:16px;font-family:'Cormorant Garamond',serif;font-style:normal;font-size:15px;letter-spacing:.2em;color:var(--f27-gold)}
+@media(max-width:768px){.f27-quote-band{padding:56px 0}}
+/* 結帳：兩步驟＋付款 QR */
+.f27-pay-step{display:grid;grid-template-columns:40px 1fr;gap:14px;padding:20px 0;border-top:1px solid var(--div)}
+.f27-pay-step:first-child{border-top:0;padding-top:4px}
+.f27-pay-n{width:40px;height:40px;border-radius:50%;background:var(--forest);color:var(--w);display:grid;place-content:center;font-family:'Cormorant Garamond',serif;font-size:17px}
+.f27-pay-body h4{font-family:'Noto Serif TC',serif;font-weight:400;font-size:17px;margin:8px 0 12px}
+.f27 .f27-pay-amt{font-size:14px !important;color:var(--soft) !important;margin:0 0 14px}
+.f27-pay-amt strong{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:500;color:var(--forest)}
+.f27-pay-row{display:flex;gap:20px;align-items:center}
+.f27-pay-cta{flex:1}
+.f27-pay-btn{display:block;text-align:center;text-decoration:none}
+.f27 .f27-pay-note{font-size:12.5px !important;color:var(--soft) !important;margin-top:10px;line-height:1.7 !important}
+.f27-qr{margin:0;text-align:center;flex-shrink:0}
+.f27-qr img{width:148px;height:148px;display:block;border:1px solid var(--div);border-radius:10px;background:#FFFDF9}
+.f27-qr figcaption{font-size:12px;color:var(--soft);margin-top:6px}
+.f27-addon-link{display:inline-block;margin-left:10px;color:var(--forest);font-size:14px;border-bottom:1px solid var(--flt);text-decoration:none}
+@media(max-width:768px),(pointer:coarse){.f27-qr{display:none}}
+@media(max-width:768px){.f27-pay-step{grid-template-columns:32px 1fr;gap:10px}.f27-pay-n{width:32px;height:32px;font-size:15px}.f27-addon-link{display:block;margin:8px 0 0}}
+.f27-pay-cta .f27-result-actions{flex-direction:column}
+.f27-pay-cta .f27-result-actions>*{flex:none}
