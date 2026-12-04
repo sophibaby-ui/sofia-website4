@@ -25,6 +25,7 @@ const PAY_LINKS = {
   7: "https://core.newebpay.com/EPG/FFI1120425002/XkPYTZ",
   8: "https://core.newebpay.com/EPG/FFI1120425002/YQTeE4",
 };
+const LINE_ADD_URL = "https://line.me/R/ti/p/%40567avtfh";
 const ADDON_LINK = "https://core.newebpay.com/EPG/FFI1120425002/LS9ifT";
 const THEMES = [
   { t: "財富穩進頻率", en: "Wealth", img: "t-wealth", icon: "💰",
@@ -126,6 +127,10 @@ export default function Frequency2027({ go }) {
     [plan, chosen, n, price]);
   const payHref = valid ? PAY_LINKS[n] : null;
   const [qr, setQr] = useState("");
+  const [lineQr, setLineQr] = useState("");
+  useEffect(() => {
+    QRCode.toDataURL(LINE_ADD_URL, { margin: 1, width: 300, color: { dark: "#3D5A4C", light: "#FFFDF9" } }).then(setLineQr).catch(() => {});
+  }, []);
   useEffect(() => {
     if (!showResult || !payHref) { setQr(""); return; }
     QRCode.toDataURL(payHref, { margin: 1, width: 360, color: { dark: "#3D5A4C", light: "#FFFDF9" } }).then(setQr).catch(() => setQr(""));
@@ -134,7 +139,7 @@ export default function Frequency2027({ go }) {
   const compose = () => {
     if (!valid) return;
     setShowResult(true);
-    setCopyStatus("手機可直接按「開啟 LINE」，訊息會自動帶入；電腦版請先複製再貼到 LINE。");
+    setCopyStatus(window.matchMedia("(max-width: 768px), (pointer: coarse)").matches ? "按「開啟 LINE」，訊息會自動帶入官方帳號的對話框。" : "電腦版請先按「複製訊息」，再用手機掃描右側 QR Code 加入官方 LINE，貼上傳送即可。");
     track("f2027_compose", { plan: plan.id, count: n, value: price, themes: chosen.join("|") });
     setTimeout(() => document.getElementById("f27-result")?.scrollIntoView({ behavior: "smooth", block: "nearest" }), 50);
   };
@@ -380,11 +385,21 @@ export default function Frequency2027({ go }) {
                   <div className="f27-pay-body">
                     <h4>傳 LINE 告訴 Sofia 你選的頻率</h4>
                     <textarea id="f27-text" readOnly value={message} aria-label="LINE 詢問訊息" />
-                    <div className="f27-result-actions">
-                      <a className="bp" href={lineHref} target="_blank" rel="noopener noreferrer" onClick={() => track("f2027_line", { plan: plan.id })}>開啟 LINE，帶入這段訊息</a>
-                      <button type="button" className="f27-outline" onClick={copy}>複製訊息</button>
+                    <div className="f27-pay-row">
+                      <div className="f27-pay-cta">
+                        <div className="f27-result-actions">
+                          <a className="bp" href={lineHref} target="_blank" rel="noopener noreferrer" onClick={() => track("f2027_line", { plan: plan.id })}>開啟 LINE，帶入這段訊息</a>
+                          <button type="button" className="f27-outline" onClick={copy}>複製訊息</button>
+                        </div>
+                        <p role="status">{copyStatus}</p>
+                      </div>
+                      {lineQr && (
+                        <figure className="f27-qr">
+                          <img src={lineQr} alt="Sofia 官方 LINE @567avtfh 的 QR Code" width="148" height="148" />
+                          <figcaption>手機掃描<br />加入官方 LINE</figcaption>
+                        </figure>
+                      )}
                     </div>
-                    <p role="status">{copyStatus}</p>
                   </div>
                 </div>
                 {payHref && (

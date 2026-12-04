@@ -348,3 +348,5 @@
 .f27-addon-link{display:inline-block;margin-left:10px;color:var(--forest);font-size:14px;border-bottom:1px solid var(--flt);text-decoration:none}
 @media(max-width:768px),(pointer:coarse){.f27-qr{display:none}}
 @media(max-width:768px){.f27-pay-step{grid-template-columns:32px 1fr;gap:10px}.f27-pay-n{width:32px;height:32px;font-size:15px}.f27-addon-link{display:block;margin:8px 0 0}}
+.f27-pay-cta .f27-result-actions{flex-direction:column}
+.f27-pay-cta .f27-result-actions>*{flex:none}
