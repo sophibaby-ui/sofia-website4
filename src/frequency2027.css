@@ -257,3 +257,40 @@
   .f27 .f27-step h3{font-size:17px !important;line-height:1.5 !important}
   .f27 .f27-checks strong{font-size:16px}
 }
+
+/* ───── 八大頻率 v2：雙欄卡片＋展開／收起 ───── */
+.f27 .f27-theme-grid{grid-template-columns:repeat(2,1fr);gap:24px;align-items:start}
+.f27 .f27-theme figure{aspect-ratio:3/2;background:#F6EBDD}
+.f27 .f27-theme img{object-position:center}
+.f27 .f27-theme-body{padding:26px 28px 24px}
+.f27 .f27-theme h3{display:flex;align-items:center;gap:10px;font-size:23px;margin:6px 0 10px}
+.f27-emoji{font-size:22px;line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.f27 .f27-theme-x{font-family:'Noto Serif TC',serif;font-size:16px;line-height:1.85;color:var(--text);margin-bottom:16px}
+.f27-who{background:rgba(242,221,180,.28);border-left:2px solid var(--gold);padding:12px 16px;margin-bottom:16px}
+.f27-who span{display:block;font-size:12px;letter-spacing:.16em;color:var(--f27-gold);margin-bottom:4px}
+.f27 .f27-who p{font-size:14px;line-height:1.85;color:var(--soft);margin:0}
+.f27-toggle{width:100%;display:flex;justify-content:space-between;align-items:center;background:none;border:0;border-top:1px solid var(--div);padding:14px 2px 2px;font:400 14px 'Noto Sans TC',sans-serif;letter-spacing:.08em;color:var(--forest);cursor:pointer}
+.f27-toggle i{font-style:normal;font-size:20px;line-height:1;width:28px;height:28px;border:1px solid var(--div);border-radius:50%;display:grid;place-content:center;transition:background .2s}
+.f27-toggle:hover i{background:var(--cream)}
+.f27-focus{padding-top:14px;animation:f27-open .3s ease}
+.f27-focus-title{font-family:'Cormorant Garamond','Noto Serif TC',serif;font-size:14px;letter-spacing:.14em;color:var(--f27-gold);margin-bottom:8px}
+.f27-focus ul{list-style:none;margin:0}
+.f27-focus li{position:relative;padding:9px 0 9px 26px;font-size:15px;line-height:1.75;color:var(--text);border-bottom:1px dashed rgba(184,151,94,.28)}
+.f27-focus li:last-child{border-bottom:0}
+.f27-focus li::before{content:"✦";position:absolute;left:2px;top:10px;font-size:12px;color:var(--gold)}
+.f27-theme.is-open{box-shadow:0 14px 36px rgba(60,52,38,.08)}
+@keyframes f27-open{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.f27 .f27-opt i{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-size:16px}
+@media(max-width:768px){
+  .f27 .f27-theme-grid{grid-template-columns:1fr;gap:16px}
+  .f27 .f27-theme-body{padding:20px 18px 18px}
+  .f27 .f27-theme h3{font-size:20px !important;line-height:1.4 !important}
+  .f27 .f27-theme .f27-theme-x{font-size:15px !important;line-height:1.8 !important}
+  .f27 .f27-theme .f27-who p{font-size:13.5px !important;line-height:1.8 !important}
+  .f27 .f27-focus li{font-size:14.5px}
+  .f27 .f27-focus li{line-height:1.75}
+  .f27 .f27-sel-themes{grid-template-columns:1fr 1fr}
+  .f27 .f27-opt{font-size:13px;padding:11px 8px;gap:6px}
+  .f27 .f27-opt span{white-space:nowrap}
+}
+@media(prefers-reduced-motion:reduce){.f27-focus{animation:none}}
