@@ -7,7 +7,6 @@ import "./frequency2027.css";
 const PREVIEW = false;
 const LINE_ID = "@567avtfh";
 const ADDON_PRICE = 1360;            // 年度中加入一個主題（與自選單價相同）
-const SESSION_DISCOUNT = "9 折";     // 開始後一年內的個人會談
 const UNIT_PRICE = 1360;             // 自選方案每個頻率
 const PLANS = [
   { id: "focus", min: 2, max: 2, name: "年度聚焦",   price: 3000,  short: "2 個頻率",  desc: "把心力放在最重要的兩件事。" },
@@ -155,7 +154,6 @@ export default function Frequency2027({ go }) {
     ["可以選擇幾個主題？", `可以依需求自由選擇：2 個 ${money(3000)}；3～7 個每個 ${money(UNIT_PRICE)}；8 個全選 ${money(10000)}。年度中如果想再加入新的主題，隨時都可以，每多加一項 ${money(ADDON_PRICE)}。`],
     ["什麼時候可以開始？", "隨時都可以開始，不需要等到 1 月 1 日。從你開始的那一天起算，連續一整年。報名後，Sofia 會依照你選擇的主題完成年度設定，並在一開始就提供你的專屬年度頻率藍圖。"],
     ["專屬年度頻率藍圖什麼時候收到？", "在年度計畫開始時，你就會收到一份電子版《個人年度頻率藍圖》，內容依你所選的主題與實際分析資料整理。"],
-    ["參加年度計畫還有其他好處嗎？", `有。從年度計畫開始起的一整年內，你與 Sofia 的每一次個人會談都享 ${SESSION_DISCOUNT}優惠。`],
     ["頻率調整需要我做什麼嗎？", "不需要。年度設定完成後，你不需要配戴任何設備，也不需要固定在線，照常生活即可。"],
   ];
 
@@ -176,7 +174,7 @@ export default function Frequency2027({ go }) {
             安排<strong>一整年的專屬頻率支持</strong>。
           </p>
           <div className="frequency-tags fi">
-            {["隨時開始 · 走滿一年", "2～8 項自由選擇", "開始即享專屬藍圖", `一年內會談 ${SESSION_DISCOUNT}`].map(t => <span className="frequency-tag" key={t}>{t}</span>)}
+            {["隨時開始 · 走滿一年", "2～8 項自由選擇", "開始即享專屬藍圖"].map(t => <span className="frequency-tag" key={t}>{t}</span>)}
           </div>
           <div className="f27-hero-actions fi">
             <button className="bp f27-bp-light" onClick={scrollToChoose}>挑選我的年度主題</button>
@@ -213,12 +211,12 @@ export default function Frequency2027({ go }) {
             {[
               ["01", "一整年頻率設定", "隨時都能開始，從開始那天起連續一年，你選擇的主題同步納入設定。"],
               ["02", "專屬年度頻率藍圖", "計畫一開始，就收到一份屬於你的《個人年度頻率藍圖》電子報告。"],
-              ["03", `一年內會談 ${SESSION_DISCOUNT}`, "計畫開始後的一整年內，與 Sofia 的每一次個人會談都享優惠。"],
+              ["03", "隨時加購新頻率", `年度中想再加入新的頻率，隨時都可以，每多加一項 ${money(ADDON_PRICE)}。`],
             ].map(([n, t, x]) => (
               <article className="f27-inc fi" key={n}><div className="f27-inc-n">{n}</div><h3>{t}</h3><p>{x}</p></article>
             ))}
           </div>
-          <p className="f27-addon fi">年度中想再加入新的主題，隨時都可以，每多加一項 <strong>{money(ADDON_PRICE)}</strong>。<a className="f27-addon-link" href={ADDON_LINK} target="_blank" rel="noopener noreferrer" onClick={() => track("f2027_pay", { plan: "addon", count: 1, value: ADDON_PRICE, currency: "TWD" })}>已參加計畫，前往加購付款 →</a></p>
+          <p className="f27-addon fi"><a className="f27-addon-link" href={ADDON_LINK} target="_blank" rel="noopener noreferrer" onClick={() => track("f2027_pay", { plan: "addon", count: 1, value: ADDON_PRICE, currency: "TWD" })}>已參加計畫，前往加購付款 →</a></p>
         </div>
       </section>
 
@@ -297,7 +295,6 @@ export default function Frequency2027({ go }) {
                   <li>{p.id === "focus" ? "2 項年度頻率設定" : p.id === "flex" ? "3～7 項，依需要自由搭配" : "8 項頻率全部包含"}</li>
                   <li>隨時開始，一整年頻率支持</li>
                   <li>開始即提供專屬年度藍圖</li>
-                  <li>一年內個人會談 {SESSION_DISCOUNT}</li>
                 </ul>
                 <button className={p.featured ? "bp" : "f27-outline"} onClick={() => pickPlan(p.id, true)} aria-label={`挑選${p.name}（${p.short}）`}>挑選這個方案</button>
               </article>
