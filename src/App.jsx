@@ -1822,7 +1822,7 @@ function Frequency({ go }) {
             <div className="frequency-annual-copy">
               <div className="frequency-label">2027 年度計畫</div>
               <h2 className="frequency-heading">為自己，養一整年的好運</h2>
-              <p>從財富、事業、健康到內在安穩，八種年度頻率自由選擇 2 到 8 個，隨時都能開始、連續一整年頻率支持，一開始就收到專屬年度藍圖。</p>
+              <p>從財富、事業、健康到內在安穩，八種年度頻率自由選擇 2 到 8 個，隨時都能開始、連續一整年頻率支持，一開始就收到個人年度報告與 12 個月專屬提醒，並包含一次 15 分鐘免費報告解讀。</p>
               <button className="bp" onClick={() => go("f2027")}>看 2027 年度好運頻率計畫 →</button>
             </div>
           </div>

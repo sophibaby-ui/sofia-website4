@@ -93,6 +93,7 @@ export default function Frequency2027({ go }) {
   const [copyStatus, setCopyStatus] = useState("");
   const [openFaq, setOpenFaq] = useState(null);
   const [openThemes, setOpenThemes] = useState([]);
+  const [calOpen, setCalOpen] = useState(false);
   const [floatOn, setFloatOn] = useState(true);
   useEffect(() => {
     const targets = [document.getElementById("f27-choose"), document.querySelector(".site-footer"), document.querySelector(".f27-hero")].filter(Boolean);
@@ -147,13 +148,14 @@ export default function Frequency2027({ go }) {
     try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(message); ok = true; } } catch (_) {}
     if (!ok) { const ta = document.getElementById("f27-text"); ta.focus(); ta.select(); try { ok = document.execCommand("copy"); } catch (_) {} }
     track("f2027_copy", { ok });
-    setCopyStatus(ok ? "已複製！請開啟 LINE，貼上並傳給 Sofia。" : "自動複製未成功，請長按文字並選擇「複製」。");
+    setCopyStatus(ok ? "已複製！請開啟 LINE，貼上並傳給我。" : "自動複製未成功，請長按文字並選擇「複製」。");
   };
 
   const faqs = [
     ["可以選擇幾個主題？", `可以依需求自由選擇：2 個 ${money(3000)}；3～7 個每個 ${money(UNIT_PRICE)}；8 個全選 ${money(10000)}。年度中如果想再加入新的主題，隨時都可以，每多加一項 ${money(ADDON_PRICE)}。`],
-    ["什麼時候可以開始？", "隨時都可以開始，不需要等到 1 月 1 日。從你開始的那一天起算，連續一整年。報名後，Sofia 會依照你選擇的主題完成年度設定，並在一開始就提供你的專屬年度頻率藍圖。"],
-    ["專屬年度頻率藍圖什麼時候收到？", "在年度計畫開始時，你就會收到一份電子版《個人年度頻率藍圖》，內容依你所選的主題與實際分析資料整理。"],
+    ["什麼時候可以開始？", "隨時都可以開始，不需要等到 1 月 1 日。從你開始的那一天起算，連續一整年。報名後，我會依照你選擇的主題完成年度設定，並在一開始就把你的個人年度報告交給你。"],
+    ["個人年度報告什麼時候收到？", "年度計畫開始時，我會把電子版個人年度報告和你的專屬 Google 日曆檔一起交給你。報告內容依你選擇的主題與實際分析資料整理。"],
+    ["收到報告後有問題，可以怎麼問？", "每份年度報告都包含一次 15 分鐘免費報告解讀。你可以先慢慢讀，把想問的地方記下來，再透過官方 LINE 跟我約時間，我會陪你把它們說清楚。"],
     ["頻率調整需要我做什麼嗎？", "不需要。年度設定完成後，你不需要配戴任何設備，也不需要固定在線，照常生活即可。"],
   ];
 
@@ -174,7 +176,7 @@ export default function Frequency2027({ go }) {
             安排<strong>一整年的專屬頻率支持</strong>。
           </p>
           <div className="frequency-tags fi">
-            {["隨時開始 · 走滿一年", "2～8 項自由選擇", "開始即享專屬藍圖"].map(t => <span className="frequency-tag" key={t}>{t}</span>)}
+            {["隨時開始 · 走滿一年", "2～8 項自由選擇", "含年度報告與 15 分鐘解讀"].map(t => <span className="frequency-tag" key={t}>{t}</span>)}
           </div>
           <div className="f27-hero-actions fi">
             <button className="bp f27-bp-light" onClick={scrollToChoose}>挑選我的年度主題</button>
@@ -193,30 +195,9 @@ export default function Frequency2027({ go }) {
           </div>
           <div className="f27-intro-copy fi">
             <p>有人期待財務更有方向，有人想把身體與情緒照顧好，也有人希望與重要的人相處得更自在。每個人的心願都不同，也值得被認真看待。</p>
-            <p>《2027 年度好運頻率計畫》以 TimeWaver 頻率調整作為探索與支持的工具，讓你依照自己的生活重點，自由搭配多個年度主題，在整整一年裡持續被支持。</p>
+            <p>在《2027 年度好運頻率計畫》裡，我以 TimeWaver 頻率調整作為探索與支持的工具，陪你依照自己的生活重點，自由搭配多個年度主題，在整整一年裡持續被支持。</p>
             <p className="f27-quote">不必在不同心願之間二選一。這一年，從你最在意的開始。</p>
           </div>
-        </div>
-      </section>
-
-      {/* INCLUDED */}
-      <section className="f27-included">
-        <div className="frequency-inner">
-          <div className="fi">
-            <div className="frequency-label">Every plan includes</div>
-            <h2 className="frequency-heading">每一個年度方案，都包含</h2>
-            <div className="frequency-rule" />
-          </div>
-          <div className="f27-inc-grid">
-            {[
-              ["01", "一整年頻率設定", "隨時都能開始，從開始那天起連續一年，你選擇的主題同步納入設定。"],
-              ["02", "專屬年度頻率藍圖", "計畫一開始，就收到一份屬於你的《個人年度頻率藍圖》電子報告。"],
-              ["03", "隨時加購新頻率", `年度中想再加入新的頻率，隨時都可以，每多加一項 ${money(ADDON_PRICE)}。`],
-            ].map(([n, t, x]) => (
-              <article className="f27-inc fi" key={n}><div className="f27-inc-n">{n}</div><h3>{t}</h3><p>{x}</p></article>
-            ))}
-          </div>
-          <p className="f27-addon fi"><a className="f27-addon-link" href={ADDON_LINK} target="_blank" rel="noopener noreferrer" onClick={() => track("f2027_pay", { plan: "addon", count: 1, value: ADDON_PRICE, currency: "TWD" })}>已參加計畫，前往加購付款 →</a></p>
         </div>
       </section>
 
@@ -262,6 +243,87 @@ export default function Frequency2027({ go }) {
         </div>
       </section>
 
+      {/* DELIVER */}
+      <section className="frequency-section f27-report f27-deliver" id="f27-deliver">
+        <div className="frequency-inner">
+          <div className="fi f27-deliver-head">
+            <div className="frequency-label">What's included</div>
+            <h2 className="frequency-heading">你的 2027 年度頻率方案<br className="f27-br-m" />包含什麼</h2>
+            <div className="frequency-rule" />
+            <p className="f27-deliver-lead">年初，我會依照你選擇的年度主題，為你整理一份個人年度報告。你可以先讀一整年的方向，到了每個月，再翻回當月的那一頁，看看最近的生活裡，有沒有一件事可以多照顧一點。</p>
+          </div>
+
+          {/* 01 個人年度報告 */}
+          <article className="f27-dv f27-dv-report fi">
+            <div className="f27-dv-visual" aria-hidden="true">
+              <div className="f27-paper-wrap">
+                <div className="f27-paper back" /><div className="f27-paper mid" />
+                <div className="f27-paper front">
+                  <div className="f27-paper-top">SOFIA <span>2027</span></div>
+                  <div className="f27-paper-orn">✧</div>
+                  <small>Personal Annual Report</small>
+                  <h3>個人<br />年度報告</h3>
+                  <div className="f27-paper-line" />
+                  <p>年度全貌 · 逐月指引</p>
+                </div>
+              </div>
+            </div>
+            <div className="f27-dv-body">
+              <div className="f27-dv-n">01</div>
+              <h3 className="f27-dv-title">個人年度報告<span>年度全貌與逐月指引</span></h3>
+
+              <h4 className="f27-dv-sub">年度全貌</h4>
+              <p className="f27-dv-p">在年度全貌裡，我會依照你選擇的主題，陪你整理四個問題：</p>
+              <ul className="f27-q4">
+                <li><em>可能遇到</em><strong>我今年可能遇到什麼？</strong><span>看看哪些生活情境值得多留意。</span></li>
+                <li><em>已經擁有</em><strong>我已經有什麼能力？</strong><span>看見你已經累積的經驗、能力和能運用的支持。</span></li>
+                <li><em>值得留意</em><strong>我容易在哪裡卡住？</strong><span>找出可能反覆出現的顧慮、習慣或反應。</span></li>
+                <li><em>可以練習</em><strong>我可以怎麼做？</strong><span>為今年找一個值得練習的方向，以及你現在就能開始的一步。</span></li>
+              </ul>
+
+              <h4 className="f27-dv-sub">逐月指引</h4>
+              <p className="f27-dv-p">在逐月指引裡，我會把這些方向放回日常。每個月會有一句專屬提醒，搭配一個可以觀察的生活情境，讓你知道當下可以用上什麼能力、留意哪個習慣，並試做一個小練習。</p>
+              <figure className="f27-month">
+                <div className="f27-month-tag">一月示例</div>
+                <blockquote>我是值得的</blockquote>
+                <p>當有人臨時請你幫忙，而你其實已經有點累，可以先說：「我看一下今天的安排，晚點回你。」你很會替別人著想，這一次，也把自己的時間和感受算進去。</p>
+                <figcaption>示例供參考，實際內容會依你選擇的主題與個人報告而定。</figcaption>
+              </figure>
+            </div>
+          </article>
+
+          <div className="f27-dv-row">
+            {/* 02 Google 日曆檔 */}
+            <article className="f27-dv f27-dv-cal fi">
+              <div className="f27-dv-n">02</div>
+              <h3 className="f27-dv-title">專屬 Google 日曆檔<span>一次匯入，全年看得到</span></h3>
+              <p className="f27-dv-p">你的報告會附上一份專屬行事曆檔。用電腦匯入 Google 日曆一次，就能加入全年 12 句提醒。每句話從當月第一天顯示到月底。平常打開日曆安排行程時，就能順手看見這個月想留給自己的那句話。</p>
+              <button type="button" className="f27-toggle f27-cal-toggle" aria-expanded={calOpen} aria-controls="f27-cal-steps" onClick={() => { setCalOpen(o => !o); if (!calOpen) track("f2027_calendar_howto"); }}>
+                {calOpen ? "收起匯入方式" : "查看 Google 日曆匯入方式"}<i aria-hidden="true">{calOpen ? "−" : "+"}</i>
+              </button>
+              <div className="f27-cal-steps" id="f27-cal-steps" hidden={!calOpen}>
+                <ol>
+                  <li>收到報告後，先把附上的日曆檔（.ics）存到電腦。</li>
+                  <li>用電腦開啟 Google 日曆，點右上角齒輪，選擇「設定」。</li>
+                  <li>在左側選單點「匯入與匯出」。</li>
+                  <li>點「從電腦中選取檔案」，選擇你的日曆檔，再選要加入的日曆。</li>
+                  <li>按下「匯入」，全年 12 句提醒就會出現在每個月。</li>
+                </ol>
+                <p className="f27-cal-note">需要用電腦匯入，手機的 Google 日曆 App 無法匯入檔案。匯入一次後，手機上也看得到。你的個人日曆檔會隨報告個別交付。</p>
+              </div>
+            </article>
+
+            {/* 03 15 分鐘報告解讀 */}
+            <article className="f27-dv f27-dv-talk fi">
+              <div className="f27-dv-badge">每個方案都包含</div>
+              <div className="f27-dv-n">03</div>
+              <h3 className="f27-dv-title">一次 15 分鐘<br />免費報告解讀</h3>
+              <p className="f27-dv-p"><strong>每份年度報告都包含一次 15 分鐘免費報告解讀。</strong>收到報告後，你可以先慢慢讀，把看不太懂、想多問一句，或想知道怎麼用在生活裡的地方記下來。預約時帶著你的問題，我會陪你把它們說清楚。</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
       {/* QUOTE */}
       <section className="f27-quote-band">
         <div className="frequency-inner">
@@ -280,6 +342,7 @@ export default function Frequency2027({ go }) {
             <div className="frequency-label">Find your fit</div>
             <h2 className="frequency-heading">依照你的心願，選一份年度支持</h2>
             <div className="frequency-rule" />
+            <p className="f27-plan-summary">每份方案皆包含個人年度報告、12 個月專屬提醒與練習、Google 日曆檔，以及一次 15 分鐘免費報告解讀。</p>
           </div>
           <div className="f27-plan-grid">
             {PLANS.map((p, i) => (
@@ -294,41 +357,15 @@ export default function Frequency2027({ go }) {
                 <ul>
                   <li>{p.id === "focus" ? "2 項年度頻率設定" : p.id === "flex" ? "3～7 項，依需要自由搭配" : "8 項頻率全部包含"}</li>
                   <li>隨時開始，一整年頻率支持</li>
-                  <li>開始即提供專屬年度藍圖</li>
+                  <li>個人年度報告（年度全貌＋逐月指引）</li>
+                  <li>12 個月專屬提醒與 Google 日曆檔</li>
+                  <li>一次 15 分鐘免費報告解讀</li>
                 </ul>
                 <button className={p.featured ? "bp" : "f27-outline"} onClick={() => pickPlan(p.id, true)} aria-label={`挑選${p.name}（${p.short}）`}>挑選這個方案</button>
               </article>
             ))}
           </div>
-          <p className="f27-small fi">年度中可隨時加入新主題，每項 {money(ADDON_PRICE)}。不同主題數量不代表不同的調和結果。</p>
-        </div>
-      </section>
-
-      {/* REPORT */}
-      <section className="frequency-section f27-report">
-        <div className="frequency-inner f27-report-grid">
-          <div className="f27-paper-wrap fi" aria-hidden="true">
-            <div className="f27-paper back" /><div className="f27-paper mid" />
-            <div className="f27-paper front">
-              <div className="f27-paper-top">SOFIA <span>2027</span></div>
-              <div className="f27-paper-orn">✧</div>
-              <small>Personal Annual Blueprint</small>
-              <h3>你的年度<br />頻率藍圖</h3>
-              <div className="f27-paper-line" />
-              <p>心願 · 覺察 · 行動</p>
-            </div>
-          </div>
-          <div className="fi">
-            <div className="frequency-label">A gift to begin</div>
-            <h2 className="frequency-heading">一份看得見的心意，<br />陪你開啟新的一年</h2>
-            <div className="frequency-rule" />
-            <p className="f27-report-lead">每一位參加年度計畫的朋友，都會收到一份《個人年度頻率藍圖》電子報告。不是等到一年結束才回頭看，而是在開始的時候，先替自己的方向留下一份清楚的紀錄。</p>
-            <ol className="f27-checks">
-              <li><span>01</span><div><strong>年度願望與主題</strong><p>整理你親自選擇的生活面向與目標。</p></div></li>
-              <li><span>02</span><div><strong>分析整理與設定方向</strong><p>依實際 TimeWaver 資料進行探索性整理。</p></div></li>
-              <li><span>03</span><div><strong>Sofia 的生活提醒</strong><p>搭配可以實踐的小練習，把心願放進日常。</p></div></li>
-            </ol>
-          </div>
+          <p className="f27-small fi">年度中可隨時加入新主題，每項 {money(ADDON_PRICE)}。<a className="f27-addon-link" href={ADDON_LINK} target="_blank" rel="noopener noreferrer" onClick={() => track("f2027_pay", { plan: "addon", count: 1, value: ADDON_PRICE, currency: "TWD" })}>已參加計畫，前往加購付款 →</a><br />不同主題數量不代表不同的調和結果。</p>
         </div>
       </section>
 
@@ -339,7 +376,7 @@ export default function Frequency2027({ go }) {
             <div className="frequency-label">Design your year</div>
             <h2 className="frequency-heading">你的 2027，<br />想先從哪裡開始？</h2>
             <div className="frequency-rule" />
-            <p className="f27-sub">選擇方案，再挑選對你最重要的主題。完成後，訊息會整理好，直接透過 LINE 傳給 Sofia。</p>
+            <p className="f27-sub">選擇方案，再挑選對你最重要的主題。完成後，訊息會整理好，直接透過 LINE 傳給我。</p>
           </div>
           <div className="f27-selector">
             <div className="f27-step"><span>Step 01</span><h3>選擇方案</h3></div>
@@ -380,7 +417,7 @@ export default function Frequency2027({ go }) {
                 <div className="f27-pay-step">
                   <div className="f27-pay-n">01</div>
                   <div className="f27-pay-body">
-                    <h4>傳 LINE 告訴 Sofia 你選的頻率</h4>
+                    <h4>傳 LINE 告訴我你選的頻率</h4>
                     <textarea id="f27-text" readOnly value={message} aria-label="LINE 詢問訊息" />
                     <div className="f27-pay-row">
                       <div className="f27-pay-cta">
