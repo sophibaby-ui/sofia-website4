@@ -412,3 +412,5 @@
 .f27-dv-report{overflow:hidden}
 .f27-dv-visual{padding-top:24px}
 @media(max-width:1024px){.f27-dv-visual{padding-top:8px}}
+.f27-month blockquote{line-height:1.6}
+@media(max-width:768px){.f27-month blockquote{font-size:19px}}

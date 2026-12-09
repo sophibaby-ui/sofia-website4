@@ -156,7 +156,7 @@ export default function Frequency2027({ go }) {
     ["什麼時候可以開始？", "隨時都可以開始，不需要等到 1 月 1 日。從你開始的那一天起算，連續一整年。報名後，我會依照你選擇的主題完成年度設定，並在一開始就把你的個人年度報告交給你。"],
     ["個人年度報告什麼時候收到？", "年度計畫開始時，我會把電子版個人年度報告和你的專屬 Google 日曆檔一起交給你。報告內容依你選擇的主題與實際分析資料整理。"],
     ["收到報告後有問題，可以怎麼問？", "每份年度報告都包含一次 15 分鐘免費報告解讀。你可以先慢慢讀，把想問的地方記下來，再透過官方 LINE 跟我約時間，我會陪你把它們說清楚。"],
-    ["頻率調整需要我做什麼嗎？", "不需要。年度設定完成後，你不需要配戴任何設備，也不需要固定在線，照常生活即可。"],
+    ["頻率調整需要我做什麼嗎？", "頻率設定的部分不需要。年度設定完成後，你不需要配戴任何設備，也不需要固定在線，照常生活即可。如果想讓這一年更有感，可以在每個月翻開報告的那一頁，試做當月的小練習。"],
   ];
 
   return (
@@ -250,7 +250,7 @@ export default function Frequency2027({ go }) {
             <div className="frequency-label">What's included</div>
             <h2 className="frequency-heading">你的 2027 年度頻率方案<br className="f27-br-m" />包含什麼</h2>
             <div className="frequency-rule" />
-            <p className="f27-deliver-lead">年初，我會依照你選擇的年度主題，為你整理一份個人年度報告。你可以先讀一整年的方向，到了每個月，再翻回當月的那一頁，看看最近的生活裡，有沒有一件事可以多照顧一點。</p>
+            <p className="f27-deliver-lead">在你的年度計畫開始時，我會依照你選擇的年度主題，為你整理一份個人年度報告。你可以先讀一整年的方向，到了每個月，再翻回當月的那一頁，看看最近的生活裡，有沒有一件事可以多照顧一點。</p>
           </div>
 
           {/* 01 個人年度報告 */}
@@ -285,7 +285,7 @@ export default function Frequency2027({ go }) {
               <p className="f27-dv-p">在逐月指引裡，我會把這些方向放回日常。每個月會有一句專屬提醒，搭配一個可以觀察的生活情境，讓你知道當下可以用上什麼能力、留意哪個習慣，並試做一個小練習。</p>
               <figure className="f27-month">
                 <div className="f27-month-tag">一月示例</div>
-                <blockquote>我是值得的</blockquote>
+                <blockquote>我已經夠好了，也值得擁有我所嚮往的一切</blockquote>
                 <p>當有人臨時請你幫忙，而你其實已經有點累，可以先說：「我看一下今天的安排，晚點回你。」你很會替別人著想，這一次，也把自己的時間和感受算進去。</p>
                 <figcaption>示例供參考，實際內容會依你選擇的主題與個人報告而定。</figcaption>
               </figure>
@@ -491,7 +491,7 @@ export default function Frequency2027({ go }) {
         <div className="frequency-cta-overlay" />
         <div className="frequency-cta-inner fi">
           <div className="frequency-label">Sofia · 2027</div>
-          <h2>先安頓好情緒，<br />好運自然會發生</h2>
+          <h2>先安頓好自己，<br />迎接屬於你的好運</h2>
           <p>帶著自己的心願，開始新的篇章。</p>
           <button className="bp" onClick={scrollToChoose}>開始挑選年度主題</button>
           <button className="f27-textlink f27-cta-link" onClick={() => go("frequency")}>認識 TimeWaver 頻率調整 →</button>
