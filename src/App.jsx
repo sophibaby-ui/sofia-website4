@@ -454,6 +454,8 @@ const Styles = () => (
     .home-rainbow-line{width:120px;height:2px;border-radius:2px;margin:-14px 0 30px;background:linear-gradient(90deg,#F2A183,#E9C77B,#A9C5A0,#9CC0D8,#D8CBEA)}
     .home-btn-ghost{background:transparent;color:var(--forest);padding:15px 34px;font-size:13px;letter-spacing:.15em;border:1px solid var(--forest);cursor:pointer;transition:all .3s;font-family:'Noto Sans TC',sans-serif}
     .home-btn-ghost:hover{background:var(--forest);color:var(--w)}
+    .home-quiet-hero .home-eyebrow.home-eyebrow-strong{font-size:18px !important;font-weight:500;color:var(--forest);letter-spacing:.08em;line-height:1.6 !important;margin-bottom:22px}
+    @media(max-width:768px){.home-quiet-hero .home-eyebrow.home-eyebrow-strong{font-size:16px !important;letter-spacing:.04em;margin-bottom:12px}}
     .home-secondary-btn{background:rgba(250,247,242,.46);border:1px solid rgba(61,90,76,.28);color:var(--forest);padding:15px 34px;font-size:13px;letter-spacing:.15em;cursor:pointer;font-family:'Noto Sans TC',sans-serif;transition:all .25s}
     .home-secondary-btn:hover{background:rgba(61,90,76,.08)}
     .home-portrait-frame{position:absolute;z-index:0;inset:0 0 0 39%;min-width:0;overflow:hidden;background:#E9DED2}
@@ -1185,7 +1187,7 @@ const Styles = () => (
       font-size:var(--type-small) !important;
       line-height:1.7 !important;
     }
-    .page :is(.bp,.bg,.pb,.fsb,.home-secondary-btn,.about-new-link){
+    .page :is(.bp,.bg,.pb,.fsb,.home-secondary-btn,.home-btn-ghost,.about-new-link){
       font-size:14px !important;
       line-height:1.5 !important;
     }
@@ -1444,7 +1446,7 @@ function Home({ go }) {
     <div className="page home-shell">
       <section className="home-quiet-hero">
         <div className="home-hero-copy">
-          <div className="home-eyebrow fi">Sofia 蘇菲｜彩虹生命靈數・一對一對談</div>
+          <div className="home-eyebrow home-eyebrow-strong fi">Sofia 蘇菲｜彩虹生命靈數一對一對談</div>
           <div className="home-rainbow-line fi" aria-hidden="true" />
           <h1 className="home-hero-title fi">你不是想太多<br/>你只是一直在撐</h1>
           <p className="home-hero-body fi">
@@ -1454,8 +1456,8 @@ function Home({ go }) {
             以及下一次，你可以怎麼回應。
           </p>
           <div className="home-hero-actions fi">
-            <button className="bp" onClick={() => go("num")}>先算算我的數字</button>
-            <button className="home-btn-ghost" onClick={() => go("apply")}>預約一對一對談</button>
+            <button className="bp" onClick={() => go("apply")}>預約一對一對談</button>
+            <button className="home-btn-ghost" onClick={() => go("num")}>先算算我的數字</button>
           </div>
         </div>
         <div className="home-portrait-frame fi">
