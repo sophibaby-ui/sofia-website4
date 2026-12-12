@@ -1446,8 +1446,10 @@ function Home({ go }) {
         <div className="home-hero-copy">
           <div className="home-eyebrow fi">Sofia 蘇菲｜彩虹生命靈數・一對一對談</div>
           <div className="home-rainbow-line fi" aria-hidden="true" />
-          <h1 className="home-hero-title fi">有些事，總在工作<br/>和關係裡反覆發生</h1>
+          <h1 className="home-hero-title fi">你不是想太多<br/>你只是一直在撐</h1>
           <p className="home-hero-body fi">
+            當你是那個被大家依靠的人，<br/>
+            有些事，總在工作和關係裡反覆發生。<br/>
             從你的數字聊起，一起看看那個一直重複的模式，<br/>
             以及下一次，你可以怎麼回應。
           </p>
