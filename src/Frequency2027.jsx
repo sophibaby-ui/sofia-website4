@@ -250,10 +250,17 @@ export default function Frequency2027({ go }) {
             <div className="frequency-label">What's included</div>
             <h2 className="frequency-heading">你的 2027 年度頻率方案<br className="f27-br-m" />包含什麼</h2>
             <div className="frequency-rule" />
-            <p className="f27-deliver-lead">在你的年度計畫開始時，我會依照你選擇的年度主題，為你整理一份個人年度報告。你可以先讀一整年的方向，到了每個月，再翻回當月的那一頁，看看最近的生活裡，有沒有一件事可以多照顧一點。</p>
+            <p className="f27-deliver-lead">在你的年度計畫開始時，我會依照你選擇的年度主題，用 TimeWaver 為你進行一整年的客製化頻率調和，並整理一份個人年度報告。你可以先讀一整年的方向，到了每個月，再翻回當月的那一頁，看看最近的生活裡，有沒有一件事可以多照顧一點。</p>
           </div>
 
-          {/* 01 個人年度報告 */}
+          {/* 01 TimeWaver 一整年的頻率調和 */}
+          <article className="f27-dv f27-dv-cal f27-dv-tw fi">
+            <div className="f27-dv-n">01</div>
+            <h3 className="f27-dv-title">一整年的客製化 TimeWaver 頻率調和<span>依你選擇的主題，走滿一整年</span></h3>
+            <p className="f27-dv-p">依照你選擇的年度主題，我會用 TimeWaver 為你設定專屬的頻率調和，從你開始的那一天起，陪你走滿一整年。你不需要配戴任何設備，也不需要固定在線，平常照常生活就好。</p>
+          </article>
+
+          {/* 02 個人年度報告 */}
           <article className="f27-dv f27-dv-report fi">
             <div className="f27-dv-visual" aria-hidden="true">
               <div className="f27-paper-wrap">
@@ -269,7 +276,7 @@ export default function Frequency2027({ go }) {
               </div>
             </div>
             <div className="f27-dv-body">
-              <div className="f27-dv-n">01</div>
+              <div className="f27-dv-n">02</div>
               <h3 className="f27-dv-title">個人年度報告<span>年度全貌與逐月指引</span></h3>
 
               <h4 className="f27-dv-sub">年度全貌</h4>
@@ -293,9 +300,9 @@ export default function Frequency2027({ go }) {
           </article>
 
           <div className="f27-dv-row">
-            {/* 02 Google 日曆檔 */}
+            {/* 03 Google 日曆檔 */}
             <article className="f27-dv f27-dv-cal fi">
-              <div className="f27-dv-n">02</div>
+              <div className="f27-dv-n">03</div>
               <h3 className="f27-dv-title">專屬 Google 日曆檔<span>一次匯入，全年看得到</span></h3>
               <p className="f27-dv-p">你的報告會附上一份專屬行事曆檔。用電腦匯入 Google 日曆一次，就能加入全年 12 句提醒。每句話從當月第一天顯示到月底。平常打開日曆安排行程時，就能順手看見這個月想留給自己的那句話。</p>
               <button type="button" className="f27-toggle f27-cal-toggle" aria-expanded={calOpen} aria-controls="f27-cal-steps" onClick={() => { setCalOpen(o => !o); if (!calOpen) track("f2027_calendar_howto"); }}>
@@ -313,10 +320,10 @@ export default function Frequency2027({ go }) {
               </div>
             </article>
 
-            {/* 03 15 分鐘報告解讀 */}
+            {/* 04 15 分鐘報告解讀 */}
             <article className="f27-dv f27-dv-talk fi">
               <div className="f27-dv-badge">每個方案都包含</div>
-              <div className="f27-dv-n">03</div>
+              <div className="f27-dv-n">04</div>
               <h3 className="f27-dv-title">一次 15 分鐘<br />免費報告解讀</h3>
               <p className="f27-dv-p"><strong>每份年度報告都包含一次 15 分鐘免費報告解讀。</strong>收到報告後，你可以先慢慢讀，把看不太懂、想多問一句，或想知道怎麼用在生活裡的地方記下來。預約時帶著你的問題，我會陪你把它們說清楚。</p>
             </article>
