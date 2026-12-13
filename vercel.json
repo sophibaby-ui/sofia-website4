@@ -1,7 +1,32 @@
 {
   "rewrites": [
-    { "source": "/forest", "destination": "/forest/index.html" },
-    { "source": "/forest-stats", "destination": "/forest-stats/index.html" },
-    { "source": "/(.*)", "destination": "/" }
+    {
+      "source": "/forest",
+      "destination": "/forest/index.html"
+    },
+    {
+      "source": "/forest-stats",
+      "destination": "/forest-stats/index.html"
+    },
+    {
+      "source": "/start",
+      "destination": "/start/index.html"
+    },
+    {
+      "source": "/num",
+      "destination": "/num/index.html"
+    },
+    {
+      "source": "/frequency",
+      "destination": "/frequency/index.html"
+    },
+    {
+      "source": "/2027",
+      "destination": "/2027/index.html"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/"
+    }
   ]
 }

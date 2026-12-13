@@ -1,3 +1,4 @@
+import { PAGES, PRICING, CONTACT, HOME } from "./seo.js";
 import { useState, useEffect } from "react";
 import { BrowserRouter, Routes, Route, useNavigate, useLocation } from "react-router-dom";
 import { Solar } from "lunar-javascript";
@@ -635,6 +636,22 @@ const Styles = () => (
     .frequency-faq-answer{max-height:0;overflow:hidden;transition:max-height .35s ease,padding .35s ease;font-size:14px;line-height:2;color:var(--soft)}
     .frequency-faq-item.is-open .frequency-faq-answer{max-height:520px;padding-bottom:24px}
     .frequency-note{margin-top:32px;padding:24px 28px;border-left:2px solid var(--forest);background:var(--cream);font-size:13px;line-height:2;color:var(--soft)}
+    .svc{background:var(--w)}
+    .svc.svc-cream{background:var(--cream)}
+    .svc-p{font-size:15px;line-height:2.1;color:var(--soft);margin-top:22px;max-width:760px}
+    .svc-sub{font-family:'Noto Serif TC',serif;font-size:18px;font-weight:300;color:var(--text);margin:46px 0 16px}
+    .svc-suits ul{list-style:none;padding:0;margin:0}
+    .svc-suits li{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--div);font-size:15px;line-height:1.9;color:var(--text)}
+    .svc-suits li:before{content:"—";color:var(--forest);flex-shrink:0}
+    .svc-price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+    .svc-price-grid div{background:var(--cream);padding:22px 18px;text-align:center}
+    .svc.svc-cream .svc-price-grid div{background:var(--w)}
+    .svc-price-grid b{display:block;font-family:'Noto Serif TC',serif;font-weight:300;font-size:15px;color:var(--text);margin-bottom:6px}
+    .svc-price-grid span{font-size:20px;color:var(--forest);letter-spacing:.02em}
+    .svc-price-long{margin-top:14px;font-size:14px;line-height:2;color:var(--soft)}
+    .svc-contact{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:48px}
+    .svc-contact a.home-btn-ghost{text-decoration:none;display:inline-block}
+    .svc-link{background:none;border:0;padding:0;color:var(--forest);font-size:14px;letter-spacing:.06em;cursor:pointer;text-decoration:underline;text-underline-offset:4px;font-family:'Noto Sans TC',sans-serif}
     .frequency-annual{background:var(--cream)}
     .frequency-annual-card{display:grid;grid-template-columns:.85fr 1.15fr;background:#FFFDF9;border:1px solid var(--div);overflow:hidden}
     .frequency-annual-img img{width:100%;height:100%;min-height:300px;object-fit:cover;object-position:center 60%;display:block}
@@ -820,6 +837,10 @@ const Styles = () => (
       .frequency-faq-button{font-size:17px;line-height:1.7}
       .frequency-faq-answer{font-size:16px;line-height:2}
       .frequency-note{font-size:15px;padding:22px 20px}
+      .svc-p{font-size:16px}
+      .svc-price-grid{grid-template-columns:1fr}
+      .svc-contact{flex-direction:column;align-items:stretch}
+      .svc-contact .bp,.svc-contact .home-btn-ghost{width:100%;text-align:center}
       .frequency-cta-inner{padding:88px 18px 96px}
       .frequency-cta p{font-size:16px;line-height:2}
       .hero{grid-template-columns:1fr;min-height:auto;display:flex;flex-direction:column}
@@ -1717,6 +1738,7 @@ function Frequency({ go }) {
     ["是否有風險？","過程不涉及侵入性操作。不過，它不能取代醫療、心理治療或其他專業診斷；若你正面臨健康或心理上的急迫問題，仍應優先尋求合格專業人員協助。"],
     ["一定要親自到現場嗎？","不一定。多數狀態整理可以在線上進行；如果你希望安排實體對談，也可以另外詢問台北的諮詢空間。"],
     ["我適合從哪裡開始？","如果你還不確定，可以先預約初次穩定體驗，說說最近最在意的狀態。我們會一起判斷 TimeWaver 頻率調整是否適合成為這次陪伴的工具。"],
+    ...PAGES["/frequency"].extraFaqs,
   ];
 
   return (
@@ -1725,7 +1747,7 @@ function Frequency({ go }) {
         <div className="frequency-hero-bg"/>
         <div className="frequency-hero-overlay"/>
         <div className="frequency-hero-inner">
-          <div className="frequency-eyebrow fi">TimeWaver 頻率調整（Frequency）</div>
+          <div className="frequency-eyebrow fi">TimeWaver 頻率調和・頻率調整（Frequency）</div>
           <h1 className="frequency-title fi">TimeWaver<br/><em>頻率調整</em></h1>
           <p className="frequency-lead fi">
             透過<strong>狀態分析、持續頻率調整</strong>與<strong>專業陪伴</strong>，<br/>
@@ -1861,6 +1883,8 @@ function Frequency({ go }) {
         </div>
       </section>
 
+      <ServiceInfo path="/frequency" go={go} intro={false} faq={false} cream />
+
       <section className="frequency-cta">
         <div className="frequency-cta-bg"/>
         <div className="frequency-cta-overlay"/>
@@ -1888,7 +1912,7 @@ function Start({ go }) {
       <div style={{background:"var(--cream)",padding:"140px 0 80px",position:"relative",overflow:"hidden"}}>
         <div style={{position:"absolute",inset:0,background:"radial-gradient(ellipse 55% 60% at 90% 30%,rgba(212,200,181,.28) 0%,transparent 60%)",pointerEvents:"none"}}/>
         <div className="CN" style={{position:"relative",zIndex:1}}>
-          <div className="slb fi">開始這一步</div>
+          <div className="slb fi">有心事想聊聊・一對一陪談</div>
           <h1 className="htit fi" style={{fontSize:"clamp(26px,3.5vw,44px)"}}>初次穩定體驗</h1>
           <p className="hbo fi" style={{maxWidth:"500px"}}>這不是諮詢，也不是分析。這是一個讓你第一次清楚看見——你為什麼會一直卡在同樣地方的空間。</p>
         </div>
@@ -1999,8 +2023,11 @@ function Start({ go }) {
               </div>
             ))}
           </div>
+          <p className="svc-price-long fi" style={{textAlign:"center",marginTop:"24px"}}>長期陪伴：{PRICING.longTerm.map(([t, v]) => `${t} ${v}`).join("｜")}　・　{PRICING.note}</p>
         </div>
       </section>
+
+      <ServiceInfo path="/start" go={go} pricing={false} cream />
 
       {/* CTA */}
       <div className="ctab fi">
@@ -4109,7 +4136,7 @@ function NumCalc({ go }) {
         <div style={{ position: "relative", zIndex: 2, maxWidth: "1180px", margin: "0 auto", padding: "0 clamp(24px,5vw,60px)" }}>
           <div style={{ maxWidth: "640px" }}>
             <div style={{ display: "flex", alignItems: "center", gap: "16px", fontFamily: "'Cormorant Garamond',serif", fontSize: "12px", letterSpacing: ".3em", color: "#A88763", textTransform: "uppercase", marginBottom: "28px", animation: "aw-fup .8s ease both" }}>
-              <span style={{ display: "block", width: "44px", height: "1px", background: "linear-gradient(90deg,#F2A183,#D8CBEA)" }} />Numerology · Personal Year
+              <span style={{ display: "block", width: "44px", height: "1px", background: "linear-gradient(90deg,#F2A183,#D8CBEA)" }} />彩虹生命靈數 · 看流年
             </div>
             <h1 style={{ fontFamily: "'Noto Serif TC',serif", fontSize: "clamp(32px,4.4vw,58px)", fontWeight: 200, lineHeight: 1.36, letterSpacing: ".03em", color: "#2A2723", marginBottom: "24px", textWrap: "balance", animation: "aw-fup .8s ease .08s both" }}>
               認識你的生命數字<br />與<em style={{ fontStyle: "normal", background: "linear-gradient(100deg,#E2825C,#C97BA8 52%,#5A8A8E)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}>今年的節奏</em>
@@ -4359,7 +4386,52 @@ function NumCalc({ go }) {
           </section>
         </>
       )}
+      <ServiceInfo path="/num" go={go} />
     </div>
+  );
+}
+
+function ServiceInfo({ path, go, intro = true, faq = true, pricing = true, cream = false }) {
+  const p = PAGES[path];
+  const [open, setOpen] = useState(null);
+  const faqs = p.faqs || [];
+  return (
+    <section className={`frequency-section svc${cream ? " svc-cream" : ""}`}>
+      <div className="frequency-inner">
+        {intro && <>
+          <div className="fi">
+            <div className="frequency-label">{p.kicker}</div>
+            <h2 className="frequency-heading">{p.sectionTitle || p.h1}</h2>
+            <div className="frequency-rule"/>
+          </div>
+          {p.intro.map(t => <p key={t} className="svc-p fi">{t}</p>)}
+          {p.suits && <div className="svc-suits fi"><div className="svc-sub">適合這樣的你</div><ul>{p.suits.map(t => <li key={t}>{t}</li>)}</ul></div>}
+        </>}
+        {pricing && <div className="fi">
+          <div className="svc-sub">費用與進行方式</div>
+          <div className="svc-price-grid">{PRICING.sessions.map(([t, v]) => <div key={t}><b>{t}</b><span>{v}</span></div>)}</div>
+          <p className="svc-price-long">長期陪伴：{PRICING.longTerm.map(([t, v]) => `${t} ${v}`).join("｜")}<br/>主要透過線上視訊進行，也可以另外預約台北市的諮詢空間。{PRICING.note}</p>
+        </div>}
+        {faq && faqs.length > 0 && <div className="fi">
+          <div className="svc-sub">常見問答</div>
+          <div className="frequency-faq" style={{marginTop:0}}>
+            {faqs.map(([q, a], i) => (
+              <div className={`frequency-faq-item${open === i ? " is-open" : ""}`} key={q}>
+                <button className="frequency-faq-button" onClick={() => setOpen(open === i ? null : i)}>
+                  <span>{q}</span><span className="frequency-faq-icon">+</span>
+                </button>
+                <div className="frequency-faq-answer">{a}</div>
+              </div>
+            ))}
+          </div>
+        </div>}
+        <div className="svc-contact fi">
+          <button className="bp" onClick={() => go("apply")}>預約一對一對談</button>
+          <a className="home-btn-ghost" href={CONTACT.lineUrl} target="_blank" rel="noopener noreferrer">LINE 官方帳號 {CONTACT.line}</a>
+          <button className="svc-link" onClick={() => go("f2027")}>看《2027 年度好運頻率計畫》→</button>
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -4386,6 +4458,14 @@ function AppInner() {
     "/thanks":"thanks", "/subscribe-thanks":"subscribeThanks"
   }[location.pathname] || "home";
   const isExperiencePage = ["/soul-garden", "/becoming"].includes(location.pathname);
+
+  /* ── 每一頁的瀏覽器標題與描述 ── */
+  useEffect(() => {
+    const meta = PAGES[location.pathname] || HOME;
+    document.title = meta.title;
+    const d = document.querySelector('meta[name="description"]');
+    if (d) d.setAttribute("content", meta.description);
+  }, [location.pathname]);
 
   /* ── Google Analytics：每一頁的瀏覽次數 ── */
   useEffect(() => {
