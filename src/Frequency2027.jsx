@@ -25,6 +25,32 @@ const PAY_LINKS = {
   8: "https://core.newebpay.com/EPG/FFI1120425002/YQTeE4",
 };
 const LINE_ADD_URL = "https://line.me/R/ti/p/%40567avtfh";
+// 銀行轉帳（只在客人送出資料、進到付款步驟後才顯示）
+const BANK = { name: "中國信託", code: "822", account: "071512548458" };
+// 客人在頁面上填的基本資料，送到 Google 表單「2027 年度頻率調和｜個人基本資料」，
+// 再由試算表每天早晚同步到 Evernote。entry 編號取自該表單；表單題目改動時要一起更新。
+const FORM = {
+  action: "https://docs.google.com/forms/d/e/1FAIpQLSdlIHEFzwgP2kkhftJHj-RSNIE-zxSs5gVXPzBHZhV0uSfpkA/formResponse",
+  name: "entry.50005806",        // 中文全名
+  birthday: "entry.610071737",    // 出生年月日（國曆），日期題：會送出 _year / _month / _day
+  birthplace: "entry.777264379",  // 出生地
+  residence: "entry.2023934741",  // 現在居住地
+  choice: "entry.1837455086",     // 你選擇的 2027 年度頻率（核取方塊，每個頻率送一次）
+};
+const formReady = () => ["name", "birthday", "birthplace", "residence", "choice"].every(k => /^entry\.\d+$/.test(FORM[k]));
+async function sendToForm(info, themes) {
+  if (!formReady()) return false;
+  const [y, m, d] = info.birthday.split("-");
+  const body = new URLSearchParams();
+  body.append(FORM.name, info.name.trim());
+  body.append(FORM.birthday + "_year", String(Number(y)));
+  body.append(FORM.birthday + "_month", String(Number(m)));
+  body.append(FORM.birthday + "_day", String(Number(d)));
+  body.append(FORM.birthplace, info.birthplace.trim());
+  body.append(FORM.residence, info.residence.trim());
+  themes.forEach(t => body.append(FORM.choice, t.replace(/頻率$/, "")));  // 表單選項沒有「頻率」兩字
+  try { await fetch(FORM.action, { method: "POST", mode: "no-cors", body }); return true; } catch (_) { return false; }
+}
 const ADDON_LINK = "https://core.newebpay.com/EPG/FFI1120425002/LS9ifT";
 const THEMES = [
   { t: "財運豐盛頻率", en: "Wealth", img: "t-wealth", icon: "💰",
@@ -122,9 +148,19 @@ export default function Frequency2027({ go }) {
     if (plan.id === "all") return;
     setChosen(c => c.includes(t) ? c.filter(x => x !== t) : (c.length < plan.max ? [...c, t] : c));
   };
+  const [info, setInfo] = useState({ name: "", birthday: "", birthplace: "", residence: "" });
+  const [sending, setSending] = useState(false);
+  const [payMethod, setPayMethod] = useState("card");
+  const [bankCopied, setBankCopied] = useState(false);
+  const copyAccount = async () => {
+    let ok = false;
+    try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(BANK.account); ok = true; } } catch (_) {}
+    setBankCopied(ok);
+    track("f2027_pay_bank_copy", { ok });
+  };
   const message = useMemo(() =>
-    `Sofia 你好，我想了解《2027 年度好運頻率計畫》。\n\n我選擇：${plan.name}（${n} 項）\n方案價格：${money(price)}\n年度主題：${chosen.join("、")}\n\n我會透過網站上的付款連結完成付款，再麻煩你協助設定，謝謝！`,
-    [plan, chosen, n, price]);
+    `Sofia 你好，我是${info.name.trim() || "（姓名）"}，已在網站填好《2027 年度好運頻率計畫》的資料。\n\n我選擇：${plan.name}（${n} 項）\n方案價格：${money(price)}\n年度主題：${chosen.join("、")}\n\n我已完成付款（如果是轉帳，末五碼：＿＿＿＿＿），再麻煩你協助設定，謝謝！`,
+    [plan, chosen, n, price, info.name]);
   const payHref = valid ? PAY_LINKS[n] : null;
   const [qr, setQr] = useState("");
   const [lineQr, setLineQr] = useState("");
@@ -136,11 +172,16 @@ export default function Frequency2027({ go }) {
     QRCode.toDataURL(payHref, { margin: 1, width: 360, color: { dark: "#3D5A4C", light: "#FFFDF9" } }).then(setQr).catch(() => setQr(""));
   }, [showResult, payHref]);
   const lineHref = "https://line.me/R/oaMessage/" + encodeURIComponent(LINE_ID) + "/?" + encodeURIComponent(message);
-  const compose = () => {
-    if (!valid) return;
+  const setField = k => e => { setInfo(v => ({ ...v, [k]: e.target.value })); setShowResult(false); };
+  const infoOk = info.name.trim() && /^\d{4}-\d{2}-\d{2}$/.test(info.birthday) && info.birthplace.trim() && info.residence.trim();
+  const compose = async () => {
+    if (!valid || !infoOk || sending) return;
+    setSending(true);
+    const sent = await sendToForm(info, chosen);
+    setSending(false);
     setShowResult(true);
     setCopyStatus(window.matchMedia("(max-width: 768px), (pointer: coarse)").matches ? "按「開啟 LINE」，訊息會自動帶入官方帳號的對話框。" : "電腦版請先按「複製訊息」，再用手機掃描右側 QR Code 加入官方 LINE，貼上傳送即可。");
-    track("f2027_compose", { plan: plan.id, count: n, value: price, themes: chosen.join("|") });
+    track("f2027_compose", { plan: plan.id, count: n, value: price, themes: chosen.join("|"), sent });
     setTimeout(() => document.getElementById("f27-result")?.scrollIntoView({ behavior: "smooth", block: "nearest" }), 50);
   };
   const copy = async () => {
@@ -239,6 +280,124 @@ export default function Frequency2027({ go }) {
                 </article>
               );
             })}
+          </div>
+        </div>
+      </section>
+
+      {/* SELECTOR */}
+      <section className="frequency-section f27-choose" id="f27-choose">
+        <div className="frequency-inner f27-choose-grid">
+          <div className="fi">
+            <div className="frequency-label">Design your year</div>
+            <h2 className="frequency-heading">你的 2027，<br />想先從哪裡開始？</h2>
+            <div className="frequency-rule" />
+            <p className="f27-sub">選擇方案、挑選對你最重要的主題，再填寫基本資料。送出後就能直接付款，不用另外填表單。</p>
+          </div>
+          <div className="f27-selector">
+            <div className="f27-step"><span>Step 01</span><h3>選擇方案</h3></div>
+            <div className="f27-sel-plans" role="group" aria-label="年度方案">
+              {PLANS.map(p => (
+                <button key={p.id} type="button" aria-pressed={p.id === planId} className="f27-sel-plan" onClick={() => pickPlan(p.id)}>
+                  <strong>{p.short}</strong><small>{p.unit ? `每個 ${money(p.unit)}` : money(p.price)}</small>
+                </button>
+              ))}
+            </div>
+            <div className="f27-step second"><span>Step 02</span><h3>{plan.id === "all" ? "8 個頻率全部包含" : plan.id === "flex" ? "挑選 3～7 個年度頻率" : "挑選 2 個年度頻率"}</h3><small aria-live="polite">{
+              plan.id === "all" ? "全部已選 ✓" :
+              n < plan.min ? `${plan.id === "flex" ? "至少" : ""}還要選 ${plan.min - n} 項` :
+              canAdd ? `已選 ${n} 項 · 還可以再加 ${plan.max - n} 項` : `已選滿 ${n} 項 ✓`}</small></div>
+            <div className="f27-sel-themes">
+              {THEMES.map(th => {
+                const on = chosen.includes(th.t);
+                return (
+                  <label key={th.t} className={"f27-opt" + (on ? " on" : "") + ((!on && !canAdd) || plan.id === "all" ? " off" : "")}>
+                    <input type="checkbox" checked={on} disabled={(!on && !canAdd) || plan.id === "all"} onChange={() => toggle(th.t)} />
+                    <span>{th.t}</span>
+                  </label>
+                );
+              })}
+            </div>
+            <div className="f27-summary" aria-live="polite">
+              <div><span>你的年度計畫</span><strong>{plan.name} · {Math.max(n, plan.min)} 項頻率</strong></div>
+              <div className="f27-summary-price">{money(price)}{plan.unit && n < plan.min ? <small> 起</small> : null}</div>
+            </div>
+            {plan.id === "flex" && n === 7 && <button type="button" className="f27-upsell" onClick={() => pickPlan("all")}>再多 {money(10000 - UNIT_PRICE * 7)}，就能 8 個全選 →</button>}
+            <div className="f27-tags">{chosen.length ? chosen.map(c => <span key={c}>{c}</span>) : <span className="empty">尚未選擇主題</span>}</div>
+            <div className="f27-step second"><span>Step 03</span><h3>填寫你的基本資料</h3><small>用來準備你的年度設定與報告</small></div>
+            <div className="f27-info">
+              <label><span>中文全名</span><input type="text" autoComplete="name" value={info.name} onChange={setField("name")} placeholder="例如：王小明" /></label>
+              <label><span>出生年月日（國曆）</span><input type="date" value={info.birthday} onChange={setField("birthday")} min="1900-01-01" max="2026-12-31" /></label>
+              <label><span>出生地</span><input type="text" value={info.birthplace} onChange={setField("birthplace")} placeholder="填到區域即可，例如：台北市大安區" /></label>
+              <label><span>現在居住地</span><input type="text" value={info.residence} onChange={setField("residence")} placeholder="填到區域即可，例如：台北市大安區" /></label>
+            </div>
+            <button className="bp f27-submit" type="button" disabled={!valid || !infoOk || sending} onClick={compose}>
+              {sending ? "送出中…" : !valid ? (plan.id === "flex" ? `請至少選 ${plan.min} 個頻率` : `請先選滿 ${plan.min} 個頻率`) : !infoOk ? "請填寫基本資料" : "送出資料，前往付款"}
+            </button>
+            <p className="f27-explain">你填寫的資料只會用來準備你的年度頻率設定與個人年度報告，不會提供給他人。</p>
+            {showResult && (
+              <div className="f27-result" id="f27-result">
+                {payHref && (
+                  <div className="f27-pay-step">
+                    <div className="f27-pay-n">01</div>
+                    <div className="f27-pay-body">
+                      <h4>資料已收到，前往付款</h4>
+                      <p className="f27-pay-amt">{plan.name} · {n} 項頻率　<strong>{money(price)}</strong></p>
+                      <div className="f27-paytabs" role="tablist" aria-label="付款方式">
+                        <button type="button" role="tab" aria-selected={payMethod === "card"} className={payMethod === "card" ? "on" : ""} onClick={() => setPayMethod("card")}>藍新金流<small>線上付款</small></button>
+                        <button type="button" role="tab" aria-selected={payMethod === "bank"} className={payMethod === "bank" ? "on" : ""} onClick={() => { setPayMethod("bank"); track("f2027_pay_bank_view", { plan: plan.id, count: n }); }}>銀行轉帳<small>轉帳後傳 LINE 告訴我</small></button>
+                      </div>
+                      {payMethod === "card" ? (
+                        <div className="f27-pay-row">
+                          <div className="f27-pay-cta">
+                            <a className="bp f27-pay-btn" href={payHref} target="_blank" rel="noopener noreferrer" onClick={() => track("f2027_pay", { plan: plan.id, count: n, value: price, currency: "TWD" })}>前往藍新金流付款 {money(price)}</a>
+                            <p className="f27-pay-note">付款頁面由藍新金流提供，金額已依你的選擇設定好。</p>
+                          </div>
+                          {qr && (
+                            <figure className="f27-qr">
+                              <img src={qr} alt={`付款 QR Code，金額 ${money(price)}`} width="148" height="148" />
+                              <figcaption>用手機掃描付款</figcaption>
+                            </figure>
+                          )}
+                        </div>
+                      ) : (
+                        <div className="f27-bank">
+                          <dl>
+                            <div><dt>銀行</dt><dd>{BANK.name}（{BANK.code}）</dd></div>
+                            <div><dt>帳號</dt><dd className="f27-bank-acct">{BANK.account}</dd></div>
+                            <div><dt>金額</dt><dd><strong>{money(price)}</strong></dd></div>
+                          </dl>
+                          <button type="button" className="f27-outline f27-bank-copy" onClick={copyAccount}>{bankCopied ? "已複製帳號 ✓" : "複製帳號"}</button>
+                          <p className="f27-pay-note">轉帳完成後，請傳 LINE 告訴我<strong>帳號末五碼</strong>，我核對後就會開始為你設定。</p>
+                        </div>
+                      )}
+                      <p className="f27-pay-note f27-pay-friends">已經有 Sofia 私人 LINE 的朋友，也可以直接用 LINE Pay 付款。</p>
+                    </div>
+                  </div>
+                )}
+                <div className="f27-pay-step">
+                  <div className="f27-pay-n">02</div>
+                  <div className="f27-pay-body">
+                    <h4>付款後，傳 LINE 告訴我一聲</h4>
+                    <textarea id="f27-text" readOnly value={message} aria-label="LINE 詢問訊息" />
+                    <div className="f27-pay-row">
+                      <div className="f27-pay-cta">
+                        <div className="f27-result-actions">
+                          <a className="bp" href={lineHref} target="_blank" rel="noopener noreferrer" onClick={() => track("f2027_line", { plan: plan.id })}>開啟 LINE，帶入這段訊息</a>
+                          <button type="button" className="f27-outline" onClick={copy}>複製訊息</button>
+                        </div>
+                        <p role="status">{copyStatus}</p>
+                      </div>
+                      {lineQr && (
+                        <figure className="f27-qr">
+                          <img src={lineQr} alt="Sofia 官方 LINE @567avtfh 的 QR Code" width="148" height="148" />
+                          <figcaption>手機掃描<br />加入官方 LINE</figcaption>
+                        </figure>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -373,100 +532,6 @@ export default function Frequency2027({ go }) {
             ))}
           </div>
           <p className="f27-small fi">年度中可隨時加入新主題，每項 {money(ADDON_PRICE)}。<a className="f27-addon-link" href={ADDON_LINK} target="_blank" rel="noopener noreferrer" onClick={() => track("f2027_pay", { plan: "addon", count: 1, value: ADDON_PRICE, currency: "TWD" })}>已參加計畫，前往加購付款 →</a><br />不同主題數量不代表不同的調和結果。</p>
-        </div>
-      </section>
-
-      {/* SELECTOR */}
-      <section className="frequency-section f27-choose" id="f27-choose">
-        <div className="frequency-inner f27-choose-grid">
-          <div className="fi">
-            <div className="frequency-label">Design your year</div>
-            <h2 className="frequency-heading">你的 2027，<br />想先從哪裡開始？</h2>
-            <div className="frequency-rule" />
-            <p className="f27-sub">選擇方案，再挑選對你最重要的主題。完成後，訊息會整理好，直接透過 LINE 傳給我。</p>
-          </div>
-          <div className="f27-selector">
-            <div className="f27-step"><span>Step 01</span><h3>選擇方案</h3></div>
-            <div className="f27-sel-plans" role="group" aria-label="年度方案">
-              {PLANS.map(p => (
-                <button key={p.id} type="button" aria-pressed={p.id === planId} className="f27-sel-plan" onClick={() => pickPlan(p.id)}>
-                  <strong>{p.short}</strong><small>{p.unit ? `每個 ${money(p.unit)}` : money(p.price)}</small>
-                </button>
-              ))}
-            </div>
-            <div className="f27-step second"><span>Step 02</span><h3>{plan.id === "all" ? "8 個頻率全部包含" : plan.id === "flex" ? "挑選 3～7 個年度頻率" : "挑選 2 個年度頻率"}</h3><small aria-live="polite">{
-              plan.id === "all" ? "全部已選 ✓" :
-              n < plan.min ? `${plan.id === "flex" ? "至少" : ""}還要選 ${plan.min - n} 項` :
-              canAdd ? `已選 ${n} 項 · 還可以再加 ${plan.max - n} 項` : `已選滿 ${n} 項 ✓`}</small></div>
-            <div className="f27-sel-themes">
-              {THEMES.map(th => {
-                const on = chosen.includes(th.t);
-                return (
-                  <label key={th.t} className={"f27-opt" + (on ? " on" : "") + ((!on && !canAdd) || plan.id === "all" ? " off" : "")}>
-                    <input type="checkbox" checked={on} disabled={(!on && !canAdd) || plan.id === "all"} onChange={() => toggle(th.t)} />
-                    <span>{th.t}</span>
-                  </label>
-                );
-              })}
-            </div>
-            <div className="f27-summary" aria-live="polite">
-              <div><span>你的年度計畫</span><strong>{plan.name} · {Math.max(n, plan.min)} 項頻率</strong></div>
-              <div className="f27-summary-price">{money(price)}{plan.unit && n < plan.min ? <small> 起</small> : null}</div>
-            </div>
-            {plan.id === "flex" && n === 7 && <button type="button" className="f27-upsell" onClick={() => pickPlan("all")}>再多 {money(10000 - UNIT_PRICE * 7)}，就能 8 個全選 →</button>}
-            <div className="f27-tags">{chosen.length ? chosen.map(c => <span key={c}>{c}</span>) : <span className="empty">尚未選擇主題</span>}</div>
-            <button className="bp f27-submit" type="button" disabled={!valid} onClick={compose}>
-              {valid ? "下一步：傳 LINE 並付款" : plan.id === "flex" ? `請至少選 ${plan.min} 個頻率` : `請先選滿 ${plan.min} 個頻率`}
-            </button>
-            <p className="f27-explain">訊息由你自己確認後送出；此網頁不會收集或傳送任何個人資料。</p>
-            {showResult && (
-              <div className="f27-result" id="f27-result">
-                <div className="f27-pay-step">
-                  <div className="f27-pay-n">01</div>
-                  <div className="f27-pay-body">
-                    <h4>傳 LINE 告訴我你選的頻率</h4>
-                    <textarea id="f27-text" readOnly value={message} aria-label="LINE 詢問訊息" />
-                    <div className="f27-pay-row">
-                      <div className="f27-pay-cta">
-                        <div className="f27-result-actions">
-                          <a className="bp" href={lineHref} target="_blank" rel="noopener noreferrer" onClick={() => track("f2027_line", { plan: plan.id })}>開啟 LINE，帶入這段訊息</a>
-                          <button type="button" className="f27-outline" onClick={copy}>複製訊息</button>
-                        </div>
-                        <p role="status">{copyStatus}</p>
-                      </div>
-                      {lineQr && (
-                        <figure className="f27-qr">
-                          <img src={lineQr} alt="Sofia 官方 LINE @567avtfh 的 QR Code" width="148" height="148" />
-                          <figcaption>手機掃描<br />加入官方 LINE</figcaption>
-                        </figure>
-                      )}
-                    </div>
-                  </div>
-                </div>
-                {payHref && (
-                  <div className="f27-pay-step">
-                    <div className="f27-pay-n">02</div>
-                    <div className="f27-pay-body">
-                      <h4>前往付款</h4>
-                      <p className="f27-pay-amt">{plan.name} · {n} 項頻率　<strong>{money(price)}</strong></p>
-                      <div className="f27-pay-row">
-                        <div className="f27-pay-cta">
-                          <a className="bp f27-pay-btn" href={payHref} target="_blank" rel="noopener noreferrer" onClick={() => track("f2027_pay", { plan: plan.id, count: n, value: price, currency: "TWD" })}>前往藍新金流付款 {money(price)}</a>
-                          <p className="f27-pay-note">付款頁面由藍新金流提供，金額已依你的選擇設定好。</p>
-                        </div>
-                        {qr && (
-                          <figure className="f27-qr">
-                            <img src={qr} alt={`付款 QR Code，金額 ${money(price)}`} width="148" height="148" />
-                            <figcaption>用手機掃描付款</figcaption>
-                          </figure>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
         </div>
       </section>
 
