@@ -27,6 +27,31 @@ const S = {
   clamp3: { display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden" },
 };
 
+const CAT_BG = {
+  情緒穩定: ["#FBEFE6", "#F3E2D3", "#B4693F"],
+  關係覺察: ["#F5EAF1", "#EADCE6", "#9A6A86"],
+  生命數字: ["#EEF2E9", "#DCE6D6", "#3D5A4C"],
+  內在主導權: ["#E9F1F1", "#D6E6E7", "#3E7B80"],
+  親子教養: ["#FBF3E4", "#F1E3C6", "#A88763"],
+};
+
+// 封面：沒有圖或圖片失效時，顯示品牌色底圖
+function Cover({ src, category, hideOnFail = false }) {
+  const [failed, setFailed] = useState(false);
+  useEffect(() => setFailed(false), [src]);
+  if (src && !failed) return <img src={src} alt="" style={S.img} onError={() => setFailed(true)} />;
+  if (hideOnFail) return null;
+  const [a, b, ink] = CAT_BG[category] || ["#FAF2EA", "#EEE3D6", "#A88763"];
+  return (
+    <div aria-hidden="true" style={{ width: "100%", height: "100%", position: "relative", background: `radial-gradient(circle at 28% 24%, rgba(255,255,255,.75), transparent 46%), linear-gradient(145deg, ${a}, ${b})`, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "12px" }}>
+      <div style={{ position: "absolute", width: "58%", aspectRatio: "1/1", borderRadius: "50%", border: `1px solid ${ink}33` }} />
+      <div style={{ position: "absolute", width: "40%", aspectRatio: "1/1", borderRadius: "50%", border: `1px solid ${ink}22` }} />
+      <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: "clamp(22px,2.4vw,30px)", fontStyle: "italic", color: ink, letterSpacing: ".04em", position: "relative" }}>Sofia</div>
+      {category ? <div style={{ fontFamily: "'Noto Serif TC',serif", fontSize: "14px", letterSpacing: ".3em", color: ink, opacity: .85, position: "relative" }}>{category}</div> : null}
+    </div>
+  );
+}
+
 const fmtDate = (s) => (s ? s.replaceAll("-", ".") : "");
 
 function Rich({ rich = [] }) {
@@ -199,7 +224,7 @@ export function Journal({ go }) {
         {featured && (
           <article onClick={() => navigate("/journal/" + featured.id)} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(300px,1fr))", gap: "clamp(24px,3vw,40px)", alignItems: "center", paddingBottom: "clamp(40px,6vh,64px)", marginBottom: "clamp(40px,6vh,64px)", borderBottom: "1px solid rgba(212,200,181,.6)", cursor: "pointer" }}>
             <div style={{ ...S.thumb, borderRadius: "22px" }}>
-              {featured.cover && <img src={featured.cover} alt="" style={S.img} />}
+              <Cover src={featured.cover} category={featured.category} />
             </div>
             <div>
               <div style={{ ...S.kicker, color: "#A88763", marginBottom: "14px" }}>Featured{featured.category ? " · " + featured.category : ""}</div>
@@ -216,7 +241,7 @@ export function Journal({ go }) {
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(280px,1fr))", gap: "clamp(24px,3vw,36px)" }}>
             {rest.map((p) => (
               <article key={p.id} onClick={() => navigate("/journal/" + p.id)} style={S.card}>
-                <div style={S.thumb}>{p.cover && <img src={p.cover} alt="" style={S.img} />}</div>
+                <div style={S.thumb}><Cover src={p.cover} category={p.category} /></div>
                 {p.category ? <div style={{ ...S.kicker, letterSpacing: ".2em", color: "#B4693F" }}>{p.category}</div> : null}
                 <h3 style={{ fontFamily: "'Noto Serif TC',serif", fontSize: "19px", fontWeight: 300, lineHeight: 1.7, color: "#2A2723", textWrap: "pretty" }}>{p.title}</h3>
                 <p style={{ fontSize: "14px", lineHeight: 2, color: "#5F564E", textWrap: "pretty", ...S.clamp3 }}>{p.excerpt}</p>
@@ -231,6 +256,17 @@ export function Journal({ go }) {
 
       <Cases />
       <CtaDark go={go} />
+    </div>
+  );
+}
+
+// 單篇頁：圖片失效就整塊不顯示，不留空框
+function PostCover({ src }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return null;
+  return (
+    <div style={{ borderRadius: "24px", overflow: "hidden", aspectRatio: "1/1", maxWidth: "520px", margin: "0 auto 38px", background: "#F1EAE1" }}>
+      <img src={src} alt="" style={S.img} onError={() => setFailed(true)} />
     </div>
   );
 }
@@ -269,11 +305,7 @@ export function JournalPost({ go }) {
           <span>{fmtDate(post.date)}</span>
           <span style={S.dash} /><span>Sofia</span>
         </div>
-        {post.cover && (
-          <div style={{ borderRadius: "24px", overflow: "hidden", aspectRatio: "1/1", maxWidth: "520px", margin: "0 auto 38px", background: "#F1EAE1" }}>
-            <img src={post.cover} alt="" style={S.img} />
-          </div>
-        )}
+        {post.cover && <PostCover src={post.cover} />}
         {content.map((b, i) => <Block key={i} b={b} />)}
       </article>
 
@@ -296,7 +328,7 @@ export function JournalPost({ go }) {
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(260px,1fr))", gap: "26px" }}>
             {related.map((p) => (
               <article key={p.id} onClick={() => navigate("/journal/" + p.id)} style={S.card}>
-                <div style={{ ...S.thumb, borderRadius: "16px" }}>{p.cover && <img src={p.cover} alt="" style={S.img} />}</div>
+                <div style={{ ...S.thumb, borderRadius: "16px" }}><Cover src={p.cover} category={p.category} /></div>
                 {p.category ? <div style={{ ...S.kicker, letterSpacing: ".2em", color: "#B4693F" }}>{p.category}</div> : null}
                 <h3 style={{ fontFamily: "'Noto Serif TC',serif", fontSize: "18px", fontWeight: 300, lineHeight: 1.7, color: "#2A2723", textWrap: "pretty" }}>{p.title}</h3>
               </article>
