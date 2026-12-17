@@ -25,6 +25,8 @@ const PAY_LINKS = {
   8: "https://core.newebpay.com/EPG/FFI1120425002/YQTeE4",
 };
 const LINE_ADD_URL = "https://line.me/R/ti/p/%40567avtfh";
+// 銀行轉帳（只在客人送出資料、進到付款步驟後才顯示）
+const BANK = { name: "中國信託", code: "822", account: "071512548458" };
 // 客人在頁面上填的基本資料，送到 Google 表單「2027 年度頻率調和｜個人基本資料」，
 // 再由試算表每天早晚同步到 Evernote。entry 編號取自該表單；表單題目改動時要一起更新。
 const FORM = {
@@ -148,8 +150,16 @@ export default function Frequency2027({ go }) {
   };
   const [info, setInfo] = useState({ name: "", birthday: "", birthplace: "", residence: "" });
   const [sending, setSending] = useState(false);
+  const [payMethod, setPayMethod] = useState("card");
+  const [bankCopied, setBankCopied] = useState(false);
+  const copyAccount = async () => {
+    let ok = false;
+    try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(BANK.account); ok = true; } } catch (_) {}
+    setBankCopied(ok);
+    track("f2027_pay_bank_copy", { ok });
+  };
   const message = useMemo(() =>
-    `Sofia 你好，我是${info.name.trim() || "（姓名）"}，已在網站填好《2027 年度好運頻率計畫》的資料。\n\n我選擇：${plan.name}（${n} 項）\n方案價格：${money(price)}\n年度主題：${chosen.join("、")}\n\n我會透過網站上的付款連結完成付款，再麻煩你協助設定，謝謝！`,
+    `Sofia 你好，我是${info.name.trim() || "（姓名）"}，已在網站填好《2027 年度好運頻率計畫》的資料。\n\n我選擇：${plan.name}（${n} 項）\n方案價格：${money(price)}\n年度主題：${chosen.join("、")}\n\n我已完成付款（如果是轉帳，末五碼：＿＿＿＿＿），再麻煩你協助設定，謝謝！`,
     [plan, chosen, n, price, info.name]);
   const payHref = valid ? PAY_LINKS[n] : null;
   const [qr, setQr] = useState("");
@@ -332,18 +342,35 @@ export default function Frequency2027({ go }) {
                     <div className="f27-pay-body">
                       <h4>資料已收到，前往付款</h4>
                       <p className="f27-pay-amt">{plan.name} · {n} 項頻率　<strong>{money(price)}</strong></p>
-                      <div className="f27-pay-row">
-                        <div className="f27-pay-cta">
-                          <a className="bp f27-pay-btn" href={payHref} target="_blank" rel="noopener noreferrer" onClick={() => track("f2027_pay", { plan: plan.id, count: n, value: price, currency: "TWD" })}>前往藍新金流付款 {money(price)}</a>
-                          <p className="f27-pay-note">付款頁面由藍新金流提供，金額已依你的選擇設定好。</p>
-                        </div>
-                        {qr && (
-                          <figure className="f27-qr">
-                            <img src={qr} alt={`付款 QR Code，金額 ${money(price)}`} width="148" height="148" />
-                            <figcaption>用手機掃描付款</figcaption>
-                          </figure>
-                        )}
+                      <div className="f27-paytabs" role="tablist" aria-label="付款方式">
+                        <button type="button" role="tab" aria-selected={payMethod === "card"} className={payMethod === "card" ? "on" : ""} onClick={() => setPayMethod("card")}>藍新金流<small>線上付款</small></button>
+                        <button type="button" role="tab" aria-selected={payMethod === "bank"} className={payMethod === "bank" ? "on" : ""} onClick={() => { setPayMethod("bank"); track("f2027_pay_bank_view", { plan: plan.id, count: n }); }}>銀行轉帳<small>轉帳後傳 LINE 告訴我</small></button>
                       </div>
+                      {payMethod === "card" ? (
+                        <div className="f27-pay-row">
+                          <div className="f27-pay-cta">
+                            <a className="bp f27-pay-btn" href={payHref} target="_blank" rel="noopener noreferrer" onClick={() => track("f2027_pay", { plan: plan.id, count: n, value: price, currency: "TWD" })}>前往藍新金流付款 {money(price)}</a>
+                            <p className="f27-pay-note">付款頁面由藍新金流提供，金額已依你的選擇設定好。</p>
+                          </div>
+                          {qr && (
+                            <figure className="f27-qr">
+                              <img src={qr} alt={`付款 QR Code，金額 ${money(price)}`} width="148" height="148" />
+                              <figcaption>用手機掃描付款</figcaption>
+                            </figure>
+                          )}
+                        </div>
+                      ) : (
+                        <div className="f27-bank">
+                          <dl>
+                            <div><dt>銀行</dt><dd>{BANK.name}（{BANK.code}）</dd></div>
+                            <div><dt>帳號</dt><dd className="f27-bank-acct">{BANK.account}</dd></div>
+                            <div><dt>金額</dt><dd><strong>{money(price)}</strong></dd></div>
+                          </dl>
+                          <button type="button" className="f27-outline f27-bank-copy" onClick={copyAccount}>{bankCopied ? "已複製帳號 ✓" : "複製帳號"}</button>
+                          <p className="f27-pay-note">轉帳完成後，請傳 LINE 告訴我<strong>帳號末五碼</strong>，我核對後就會開始為你設定。</p>
+                        </div>
+                      )}
+                      <p className="f27-pay-note f27-pay-friends">已經有 Sofia 私人 LINE 的朋友，也可以直接用 LINE Pay 付款。</p>
                     </div>
                   </div>
                 )}
