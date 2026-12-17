@@ -70,6 +70,7 @@ const LOCAL_COVERS = new Set([
   "3d232ce92d72804eacbedc73fa10a98d", "3d232ce92d7280c5ac38d5b98ce7284e",
   "3d032ce92d728074bdedc4e200521329", "3d032ce92d72802c8e58edd50c3c7775",
   "3cc32ce92d7280f28407eef8bcf64c26", "3cb32ce92d728047857aea7f49e76dbc",
+  "43932ce92d7280d6b27fc7c92618d648",
 ]);
 
 const mapRow = (page) => {
