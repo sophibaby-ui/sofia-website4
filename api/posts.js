@@ -64,6 +64,14 @@ const fileUrl = (prop) => {
   return f.type === "external" ? f.external.url : f.file?.url || null;
 };
 
+// 已存到網站上的封面（FB 圖片連結會過期，這些改用網站自己的檔案）
+const LOCAL_COVERS = new Set([
+  "3d532ce92d7280098c3ed0205c8e353e", "3d232ce92d7280afb8a7ce83dac70a31",
+  "3d232ce92d72804eacbedc73fa10a98d", "3d232ce92d7280c5ac38d5b98ce7284e",
+  "3d032ce92d728074bdedc4e200521329", "3d032ce92d72802c8e58edd50c3c7775",
+  "3cc32ce92d7280f28407eef8bcf64c26", "3cb32ce92d728047857aea7f49e76dbc",
+]);
+
 const mapRow = (page) => {
   const p = page.properties || {};
   return {
@@ -73,7 +81,7 @@ const mapRow = (page) => {
     excerpt: plain(p.Excerpt?.rich_text),
     date: p.Date?.date?.start || page.created_time?.slice(0, 10) || "",
     readTime: plain(p.ReadTime?.rich_text),
-    cover: fileUrl(p.Cover) || page.cover?.external?.url || page.cover?.file?.url || null,
+    cover: (LOCAL_COVERS.has(page.id.replace(/-/g, "")) && `/journal/${page.id.replace(/-/g, "")}.jpg`) || fileUrl(p.Cover) || page.cover?.external?.url || page.cover?.file?.url || null,
   };
 };
 
