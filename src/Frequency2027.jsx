@@ -25,18 +25,18 @@ const PAY_LINKS = {
   8: "https://core.newebpay.com/EPG/FFI1120425002/YQTeE4",
 };
 const LINE_ADD_URL = "https://line.me/R/ti/p/%40567avtfh";
-// 客人在頁面上填的基本資料，送到 Google 表單「2027 年度頻率調和｜個人基本資料」
-// 再由試算表每天早晚同步到 Evernote。entry 編號要從 Google 表單取得；還沒填好之前不會送出。
+// 客人在頁面上填的基本資料，送到 Google 表單「2027 年度頻率調和｜個人基本資料」，
+// 再由試算表每天早晚同步到 Evernote。entry 編號取自該表單；表單題目改動時要一起更新。
 const FORM = {
   action: "https://docs.google.com/forms/d/e/1FAIpQLSdlIHEFzwgP2kkhftJHj-RSNIE-zxSs5gVXPzBHZhV0uSfpkA/formResponse",
-  name: "",       // 中文全名
-  birthday: "",   // 出生年月日（國曆），日期題：會送出 _year / _month / _day
-  birthplace: "", // 出生地
-  residence: "",  // 現在居住地
-  choice: "",     // 選擇的方案與年度頻率
+  name: "entry.50005806",        // 中文全名
+  birthday: "entry.610071737",    // 出生年月日（國曆），日期題：會送出 _year / _month / _day
+  birthplace: "entry.777264379",  // 出生地
+  residence: "entry.2023934741",  // 現在居住地
+  choice: "entry.1837455086",     // 你選擇的 2027 年度頻率（核取方塊，每個頻率送一次）
 };
 const formReady = () => ["name", "birthday", "birthplace", "residence", "choice"].every(k => /^entry\.\d+$/.test(FORM[k]));
-async function sendToForm(info, choice) {
+async function sendToForm(info, themes) {
   if (!formReady()) return false;
   const [y, m, d] = info.birthday.split("-");
   const body = new URLSearchParams();
@@ -46,7 +46,7 @@ async function sendToForm(info, choice) {
   body.append(FORM.birthday + "_day", String(Number(d)));
   body.append(FORM.birthplace, info.birthplace.trim());
   body.append(FORM.residence, info.residence.trim());
-  body.append(FORM.choice, choice);
+  themes.forEach(t => body.append(FORM.choice, t.replace(/頻率$/, "")));  // 表單選項沒有「頻率」兩字
   try { await fetch(FORM.action, { method: "POST", mode: "no-cors", body }); return true; } catch (_) { return false; }
 }
 const ADDON_LINK = "https://core.newebpay.com/EPG/FFI1120425002/LS9ifT";
@@ -146,6 +146,8 @@ export default function Frequency2027({ go }) {
     if (plan.id === "all") return;
     setChosen(c => c.includes(t) ? c.filter(x => x !== t) : (c.length < plan.max ? [...c, t] : c));
   };
+  const [info, setInfo] = useState({ name: "", birthday: "", birthplace: "", residence: "" });
+  const [sending, setSending] = useState(false);
   const message = useMemo(() =>
     `Sofia 你好，我是${info.name.trim() || "（姓名）"}，已在網站填好《2027 年度好運頻率計畫》的資料。\n\n我選擇：${plan.name}（${n} 項）\n方案價格：${money(price)}\n年度主題：${chosen.join("、")}\n\n我會透過網站上的付款連結完成付款，再麻煩你協助設定，謝謝！`,
     [plan, chosen, n, price, info.name]);
@@ -160,14 +162,12 @@ export default function Frequency2027({ go }) {
     QRCode.toDataURL(payHref, { margin: 1, width: 360, color: { dark: "#3D5A4C", light: "#FFFDF9" } }).then(setQr).catch(() => setQr(""));
   }, [showResult, payHref]);
   const lineHref = "https://line.me/R/oaMessage/" + encodeURIComponent(LINE_ID) + "/?" + encodeURIComponent(message);
-  const [info, setInfo] = useState({ name: "", birthday: "", birthplace: "", residence: "" });
-  const [sending, setSending] = useState(false);
   const setField = k => e => { setInfo(v => ({ ...v, [k]: e.target.value })); setShowResult(false); };
   const infoOk = info.name.trim() && /^\d{4}-\d{2}-\d{2}$/.test(info.birthday) && info.birthplace.trim() && info.residence.trim();
   const compose = async () => {
     if (!valid || !infoOk || sending) return;
     setSending(true);
-    const sent = await sendToForm(info, `${plan.name}（${n} 項）：${chosen.join("、")}`);
+    const sent = await sendToForm(info, chosen);
     setSending(false);
     setShowResult(true);
     setCopyStatus(window.matchMedia("(max-width: 768px), (pointer: coarse)").matches ? "按「開啟 LINE」，訊息會自動帶入官方帳號的對話框。" : "電腦版請先按「複製訊息」，再用手機掃描右側 QR Code 加入官方 LINE，貼上傳送即可。");
