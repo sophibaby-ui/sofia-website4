@@ -418,3 +418,10 @@
 .f27-dv-tw{margin-top:44px}
 .f27-dv-tw + .f27-dv-report{margin-top:20px}
 .f27-dv-tw .f27-dv-p{max-width:820px}
+
+/* Step 03 基本資料 */
+.f27-info{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;margin-bottom:22px}
+.f27-info label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--soft)}
+.f27-info input{font:inherit;font-size:15px;color:var(--text);background:#FFFDF9;border:1px solid var(--sandm);padding:12px 14px;border-radius:0;width:100%;box-sizing:border-box;-webkit-appearance:none;min-height:46px}
+.f27-info input:focus{outline:none;border-color:var(--forest)}
+@media(max-width:768px){.f27 .f27-info{grid-template-columns:1fr}.f27 .f27-info input{font-size:16px}}
