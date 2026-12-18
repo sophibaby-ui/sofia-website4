@@ -8,7 +8,7 @@ import Frequency2027 from "./Frequency2027.jsx";
 import { calcPersonalYear, calcLunarYearNumber, buildYearMix } from "./personalYear.js";
 import { Journal, JournalPost } from "./Journal.jsx";
 
-const PHOTO = "https://raw.githubusercontent.com/sophibaby-ui/sofia-website4/main/public/sofia.png";
+const PHOTO = "/sofia-hero.jpg";
 const HOME_SCENARIO_REPLY = "/home-scenario-reply.png";
 const HOME_SCENARIO_TIRED = "/home-scenario-tired.png";
 const HOME_SCENARIO_CARE = "/home-scenario-care.png";
