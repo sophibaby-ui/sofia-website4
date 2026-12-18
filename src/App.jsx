@@ -1021,7 +1021,7 @@ const Styles = () => (
       /* ABOUT HERO */
       .about-hero{min-height:680px !important;padding-top:var(--nav) !important;justify-content:flex-end !important;background:#F0E4E0 !important}
       .about-hero-photo{position:absolute !important;inset:0 !important;width:100% !important;height:100% !important;margin-top:0 !important}
-      .about-hero-photo img{width:100% !important;max-width:none !important;object-position:right top !important;filter:contrast(1.08) saturate(1.04)}
+      .about-hero-photo img{width:100% !important;max-width:none !important;object-position:left top !important;transform:scaleX(-1) !important;filter:contrast(1.08) saturate(1.04)}
       .about-hero-photo>div:first-of-type{background:linear-gradient(105deg,rgba(18,16,15,.82) 0%,rgba(24,22,20,.74) 22%,rgba(32,29,27,.48) 42%,rgba(44,40,37,.18) 60%,transparent 78%) !important}
       .about-hero-photo>div:last-of-type{background:radial-gradient(ellipse 115% 72% at 0% 90%,rgba(18,16,15,.72) 0%,rgba(28,25,23,.5) 34%,rgba(44,40,37,.22) 58%,transparent 84%) !important}
       .about-text{position:relative !important;z-index:1 !important;padding:calc(var(--nav) + 46px) 18px 58px !important;background:transparent !important;margin:0 !important}
@@ -1610,9 +1610,10 @@ function About({ go }) {
     <div className="page about-new">
       <div className="about-hero" style={{minHeight:"100vh",position:"relative",overflow:"hidden",display:"flex",flexDirection:"column",alignItems:"stretch"}}>
         <div className="about-hero-photo" style={{position:"absolute",inset:0,zIndex:0}}>
-          <img src="/sofia-about.jpg" alt="Sofia" style={{
+          <img src={PHOTO} alt="Sofia" style={{
             width:"100%", height:"100%",
             objectFit:"cover", objectPosition:"right top",
+            transform:"scaleX(-1)",
             display:"block",
           }} />
           <div style={{position:"absolute",inset:0,background:"linear-gradient(to right, rgba(44,40,37,0.82) 0%, rgba(44,40,37,0.6) 35%, rgba(44,40,37,0.15) 65%, transparent 100%)"}}/>
